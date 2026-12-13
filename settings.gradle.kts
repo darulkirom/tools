@@ -1,0 +1,32 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "tools"
+
+include(":app")
+include(":core:common")
+include(":core:design-system")
+include(":core:navigation")
+include(":core:database")
+include(":domain:model")
+include(":domain:repository")
+include(":domain:usecase")
+include(":data:repository")
+include(":features:home")
+include(":features:explore")
+include(":features:history")
+include(":features:settings")
