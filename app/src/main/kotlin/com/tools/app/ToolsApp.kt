@@ -1,0 +1,75 @@
+package com.tools.app
+
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.tools.core.navigation.ToolsRoutes
+import com.tools.core.navigation.TopLevelDestination
+import com.tools.features.explore.ExploreRoute
+import com.tools.features.explore.ToolDetailRoute
+import com.tools.features.history.HistoryRoute
+import com.tools.features.home.HomeRoute
+import com.tools.features.settings.SettingsRoute
+
+private const val RAIL_MIN_WIDTH_DP = 600
+
+@Composable
+fun ToolsApp(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+
+    // Navigasi utama hanya tampil di empat halaman utama, bukan di halaman detail.
+    val showNavigation = currentDestination?.route?.let { route ->
+        TopLevelDestination.entries.any { it.route == route }
+    } ?: true
+
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val layoutType = when {
+        !showNavigation -> NavigationSuiteType.None
+        widthDp >= RAIL_MIN_WIDTH_DP -> NavigationSuiteType.NavigationRail
+        else -> NavigationSuiteType.NavigationBar
+    }
+
+    NavigationSuiteScaffold(
+        modifier = modifier,
+        layoutType = layoutType,
+        navigationSuiteItems = {
+            TopLevelDestination.entries.forEach { destination ->
+                val selected = currentDestination.isOn(destination)
+                item(
+                    selected = selected,
+                    onClick = { navController.navigateTopLevel(destination) },
+                    icon = {
+                        Icon(
+                            imageVector = if (selected) destination.selectedIcon else destination.icon,
+                            contentDescription = null,
+                        )
+                    },
+                    label = { Text(stringResource(destination.labelRes)) },
+                )
+            }
+        },
+    ) {
+        ToolsNavHost(navController = navController)
+    }
+}
+
+@Composable
+private fun ToolsNavHost(navController: NavController.Companion.() -> Unit = {}, ) = Unit

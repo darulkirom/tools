@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">Jelajahi</string>
+    <string name="explore_search_placeholder">Cari tool</string>
+    <string name="explore_clear_search">Hapus pencarian</string>
+    <string name="explore_filter_all">Semua</string>
+    <string name="explore_no_results_title">Tool tidak ditemukan</string>
+    <string name="explore_no_results_body">Coba kata kunci atau kategori lain.</string>
+    <string name="explore_error_title">Gagal memuat katalog</string>
+    <string name="explore_error_body">Terjadi masalah saat membaca data. Coba buka ulang aplikasi.</string>
+
+    <string name="detail_category_label">Kategori</string>
+    <string name="detail_status_label">Status</string>
+    <string name="detail_development_note">Tool ini masih dalam pengembangan sehingga belum bisa dibuka. Kamu tetap bisa menandainya sebagai favorit.</string>
+    <string name="detail_favorite_add">Tambahkan ke favorit</string>
+    <string name="detail_favorite_remove">Hapus dari favorit</string>
+    <string name="detail_not_found_title">Tool tidak ditemukan</string>
+    <string name="detail_not_found_body">Tool ini tidak ada dalam katalog aplikasi.</string>
+</resources>

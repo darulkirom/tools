@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">Riwayat</string>
+    <string name="history_clear_action">Hapus riwayat</string>
+    <string name="history_empty_title">Belum ada aktivitas</string>
+    <string name="history_empty_body">Aktivitas seperti membuka tool dan menambah favorit akan tercatat di sini.</string>
+    <string name="history_error_title">Gagal memuat riwayat</string>
+    <string name="history_error_body">Terjadi masalah saat membaca data lokal. Coba buka ulang aplikasi.</string>
+    <string name="history_event_viewed">Membuka %1$s</string>
+    <string name="history_event_favorited">Menambahkan %1$s ke favorit</string>
+    <string name="history_clear_dialog_title">Hapus semua riwayat?</string>
+    <string name="history_clear_dialog_body">Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="history_clear_confirm">Hapus</string>
+    <string name="history_clear_cancel">Batal</string>
+</resources>

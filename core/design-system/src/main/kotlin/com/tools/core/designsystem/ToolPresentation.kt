@@ -1,7 +1,6 @@
 package com.tools.core.designsystem
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Edit
@@ -49,6 +48,3 @@ fun ToolAvailability.labelRes(): Int = when (this) {
     ToolAvailability.AVAILABLE -> R.string.availability_available
     ToolAvailability.COMING_SOON -> R.string.availability_coming_soon
 }
-
-/** Padding standar untuk daftar konten layar. */
-val ScreenContentPadding = PaddingValues(horizontal = 16.dp_, vertical = 16.dp_)

@@ -1,0 +1,186 @@
+package com.tools.features.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tools.core.designsystem.components.EmptyState
+import com.tools.core.designsystem.components.SectionHeader
+import com.tools.core.designsystem.components.ToolCard
+import com.tools.core.designsystem.toolsContentInsets
+
+@Composable
+fun HomeRoute(
+    onToolClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    HomeScreen(
+        state = state,
+        onToolClick = onToolClick,
+        onToggleFavorite = viewModel::onToggleFavorite,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun HomeScreen(
+    state: HomeUiState,
+    onToolClick: (String) -> Unit,
+    onToggleFavorite: (String, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        topBar = {
+            LargeTopAppBar(
+                title = { Text(stringResource(R.string.home_title)) },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+        contentWindowInsets = toolsContentInsets,
+    ) { padding ->
+        when (state) {
+            HomeUiState.Loading -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
+            }
+
+            HomeUiState.Error -> EmptyState(
+                icon = Icons.Filled.Warning,
+                title = stringResource(R.string.home_error_title),
+                body = stringResource(R.string.home_error_body),
+                modifier = Modifier.padding(padding),
+            )
+
+            is HomeUiState.Content -> HomeContent(
+                state = state,
+                onToolClick = onToolClick,
+                onToggleFavorite = onToggleFavorite,
+                modifier = Modifier.padding(padding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeContent(
+    state: HomeUiState.Content,
+    onToolClick: (String) -> Unit,
+    onToggleFavorite: (String, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "hero") {
+            HeroCard(totalTools = state.totalTools, availableTools = state.availableTools)
+        }
+
+        item(key = "favorites_header") {
+            SectionHeader(text = stringResource(R.string.home_section_favorites))
+        }
+        if (state.favorites.isEmpty()) {
+            item(key = "favorites_empty") {
+                SectionHint(text = stringResource(R.string.home_favorites_empty))
+            }
+        } else {
+            items(state.favorites, key = { "fav_${it.tool.id}" }) { item ->
+                ToolCard(
+                    tool = item.tool,
+                    isFavorite = item.isFavorite,
+                    onClick = { onToolClick(item.tool.id) },
+                    onFavoriteClick = { onToggleFavorite(item.tool.id, !item.isFavorite) },
+                )
+            }
+        }
+
+        item(key = "recents_header") {
+            SectionHeader(text = stringResource(R.string.home_section_recents))
+        }
+        if (state.recents.isEmpty()) {
+            item(key = "recents_empty") {
+                SectionHint(text = stringResource(R.string.home_recents_empty))
+            }
+        } else {
+            items(state.recents, key = { "recent_${it.tool.id}" }) { item ->
+                ToolCard(
+                    tool = item.tool,
+                    isFavorite = item.isFavorite,
+                    onClick = { onToolClick(item.tool.id) },
+                    onFavoriteClick = { onToggleFavorite(item.tool.id, !item.isFavorite) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroCard(totalTools: Int, availableTools: Int) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.home_hero_title),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Text(
+                text = stringResource(R.string.home_hero_body, totalTools, availableTools),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionHint(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(horizontal = 4.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}

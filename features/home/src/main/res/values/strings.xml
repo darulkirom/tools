@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Beranda</string>
+    <string name="home_hero_title">Platform utilitas modular</string>
+    <string name="home_hero_body">%1$d tool terdaftar, %2$d siap digunakan. Tool lain dikembangkan bertahap.</string>
+    <string name="home_section_favorites">Favorit</string>
+    <string name="home_favorites_empty">Belum ada favorit. Tandai tool dengan ikon hati agar muncul di sini.</string>
+    <string name="home_section_recents">Terakhir dilihat</string>
+    <string name="home_recents_empty">Belum ada tool yang dibuka.</string>
+    <string name="home_error_title">Gagal memuat data</string>
+    <string name="home_error_body">Terjadi masalah saat membaca data lokal. Coba buka ulang aplikasi.</string>
+</resources>
