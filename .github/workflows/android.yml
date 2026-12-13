@@ -42,9 +42,6 @@ jobs:
             echo "name=0.1.0" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Resolve dependencies
-        run: gradle :app:dependencies --configuration releaseRuntimeClasspath --quiet > /dev/null
-
       - name: Compile Kotlin
         run: gradle compileReleaseKotlin compileKotlin
 
@@ -60,32 +57,17 @@ jobs:
           -PversionCode=${{ github.run_number }}
           -PversionName=${{ steps.ver.outputs.name }}
 
-      - name: Check signing secrets
-        id: keys
+      - name: Sign with AOSP testkey, align and verify
         env:
-          PK8: ${{ secrets.TESTKEY_PK8_B64 }}
-          PEM: ${{ secrets.TESTKEY_X509_B64 }}
-        run: |
-          if [ -n "$PK8" ] && [ -n "$PEM" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Secret TESTKEY_PK8_B64 / TESTKEY_X509_B64 belum diisi. APK tidak ditandatangani dan tidak bisa diinstal."
-          fi
-
-      - name: Sign, align and verify APK
-        if: steps.keys.outputs.available == 'true'
-        env:
-          TESTKEY_PK8_B64: ${{ secrets.TESTKEY_PK8_B64 }}
-          TESTKEY_X509_B64: ${{ secrets.TESTKEY_X509_B64 }}
           VERSION: ${{ steps.ver.outputs.name }}
         run: |
           set -euo pipefail
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)"
           KEYDIR="$RUNNER_TEMP/signing"
           mkdir -p "$KEYDIR" dist
-          echo "$TESTKEY_PK8_B64" | base64 -d > "$KEYDIR/testkey.pk8"
-          echo "$TESTKEY_X509_B64" | base64 -d > "$KEYDIR/testkey.x509.pem"
+          BASE=https://raw.githubusercontent.com/aosp-mirror/platform_build/master/target/product/security
+          curl -fsSL -o "$KEYDIR/testkey.pk8" "$BASE/testkey.pk8"
+          curl -fsSL -o "$KEYDIR/testkey.x509.pem" "$BASE/testkey.x509.pem"
 
           UNSIGNED=app/build/outputs/apk/release/app-release-unsigned.apk
           OUT="dist/Tools-${VERSION}.apk"
@@ -94,6 +76,7 @@ jobs:
           "$BT/apksigner" sign \
             --key "$KEYDIR/testkey.pk8" \
             --cert "$KEYDIR/testkey.x509.pem" \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --min-sdk-version 31 \
             --out "$OUT" \
             "$KEYDIR/aligned.apk"
@@ -110,14 +93,6 @@ jobs:
           (cd dist && sha256sum "Tools-${VERSION}.apk" > "Tools-${VERSION}.apk.sha256")
           cat "dist/Tools-${VERSION}.apk.sha256"
 
-      - name: Keep unsigned APK (secrets missing)
-        if: steps.keys.outputs.available != 'true'
-        env:
-          VERSION: ${{ steps.ver.outputs.name }}
-        run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/Tools-${VERSION}-UNSIGNED.apk"
-
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -125,14 +100,8 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-      - name: Fail tag release without signing
-        if: startsWith(github.ref, 'refs/tags/v') && steps.keys.outputs.available != 'true'
-        run: |
-          echo "::error::Release tag membutuhkan secret signing. Lihat docs/SIGNING.md."
-          exit 1
-
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') && steps.keys.outputs.available == 'true'
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
