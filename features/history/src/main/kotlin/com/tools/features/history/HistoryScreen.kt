@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.EmptyState
@@ -38,7 +39,6 @@ import com.tools.core.designsystem.toolPresentation
 import com.tools.core.designsystem.toolsContentInsets
 import com.tools.domain.model.HistoryEntry
 import com.tools.domain.model.HistoryType
-import com.tools.core.designsystem.R as DesignR
 
 @Composable
 fun HistoryRoute(
@@ -111,7 +111,7 @@ internal fun HistoryScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding),
-                    contentPadding = PaddingValues(bottom = 24.dp_),
+                    contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
                     items(state.entries, key = { it.id }) { entry ->
                         HistoryRow(entry)
@@ -173,5 +173,3 @@ private fun HistoryRow(entry: HistoryEntry) {
         },
     )
 }
-
-private val Int.dp_ get() = androidx.compose.ui.unit.Dp(this.toFloat())

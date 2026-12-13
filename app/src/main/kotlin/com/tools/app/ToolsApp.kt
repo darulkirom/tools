@@ -13,6 +13,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -72,4 +73,47 @@ fun ToolsApp(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ToolsNavHost(navController: NavController.Companion.() -> Unit = {}, ) = Unit
+private fun ToolsNavHost(navController: NavHostController) {
+    val openToolDetail: (String) -> Unit = { toolId ->
+        navController.navigate(ToolsRoutes.toolDetail(toolId))
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = ToolsRoutes.HOME,
+    ) {
+        composable(ToolsRoutes.HOME) {
+            HomeRoute(onToolClick = openToolDetail)
+        }
+        composable(ToolsRoutes.EXPLORE) {
+            ExploreRoute(onToolClick = openToolDetail)
+        }
+        composable(ToolsRoutes.HISTORY) {
+            HistoryRoute()
+        }
+        composable(ToolsRoutes.SETTINGS) {
+            SettingsRoute(
+                appVersion = BuildConfig.VERSION_NAME,
+                applicationId = BuildConfig.APPLICATION_ID,
+            )
+        }
+        composable(
+            route = ToolsRoutes.TOOL_DETAIL,
+            arguments = listOf(navArgument(ToolsRoutes.TOOL_ID_ARG) { type = NavType.StringType }),
+        ) {
+            ToolDetailRoute(onBack = { navController.popBackStack() })
+        }
+    }
+}
+
+private fun NavDestination?.isOn(destination: TopLevelDestination): Boolean =
+    this?.hierarchy?.any { it.route == destination.route } == true
+
+/** Pindah antar halaman utama dengan menyimpan dan memulihkan state tiap halaman. */
+private fun NavController.navigateTopLevel(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
