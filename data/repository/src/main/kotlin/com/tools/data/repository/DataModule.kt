@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.tools.domain.repository.BackupRepository
 import com.tools.domain.repository.HistoryRepository
 import com.tools.domain.repository.SettingsRepository
 import com.tools.domain.repository.ToolRepository
@@ -14,6 +15,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.File
 import javax.inject.Singleton
 
 @Module
@@ -27,6 +29,9 @@ abstract class DataBindingsModule {
 
     @Binds
     abstract fun bindSettingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
+
+    @Binds
+    abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
 }
 
 @Module
@@ -38,4 +43,13 @@ object DataStoreModule {
         PreferenceDataStoreFactory.create(
             produceFile = { context.preferencesDataStoreFile("settings") },
         )
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object BackupStorageModule {
+    /** Di filesDir (bukan cache) agar tidak dibersihkan sistem. */
+    @Provides
+    @BackupDirectory
+    fun provideBackupDirectory(@ApplicationContext context: Context): File = File(context.filesDir, "backups")
 }

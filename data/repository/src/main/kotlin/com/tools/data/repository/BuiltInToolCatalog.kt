@@ -22,7 +22,7 @@ object BuiltInToolCatalog {
         ToolInfo(
             id = FILE_TOOLS,
             category = ToolCategory.FILES,
-            availability = ToolAvailability.COMING_SOON,
+            availability = ToolAvailability.AVAILABLE,
             plannedPhase = 2,
         ),
     )
