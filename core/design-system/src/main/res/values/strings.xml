@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_save_editor_name">Save Editor</string>
+    <string name="tool_save_editor_description">Edit file save game dari Android dan PC dengan parser terstruktur, backup otomatis, serta undo dan redo.</string>
+    <string name="tool_file_tools_name">File Tools</string>
+    <string name="tool_file_tools_description">Akses file lewat Storage Access Framework dan Shizuku opsional, lengkap dengan sistem backup.</string>
+    <string name="tool_unknown_name">Tool tidak dikenal</string>
+    <string name="tool_unknown_description">Tool ini tidak ada dalam katalog aplikasi.</string>
+
+    <string name="category_editors">Editor</string>
+    <string name="category_files">File</string>
+    <string name="category_utilities">Utilitas</string>
+
+    <string name="availability_available">Siap digunakan</string>
+    <string name="availability_coming_soon">Dalam pengembangan</string>
+    <string name="availability_planned_phase">Direncanakan fase %1$d</string>
+
+    <string name="cd_add_favorite">Tambahkan ke favorit</string>
+    <string name="cd_remove_favorite">Hapus dari favorit</string>
+    <string name="cd_navigate_back">Kembali</string>
+</resources>

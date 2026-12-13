@@ -20,13 +20,13 @@ abstract class ToolActivityDao {
     abstract fun observeHistory(limit: Int): Flow<List<HistoryEntryEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    protected abstract suspend fun upsertFavorite(entity: FavoriteToolEntity)
+    abstract suspend fun upsertFavorite(entity: FavoriteToolEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    protected abstract suspend fun upsertRecent(entity: RecentToolEntity)
+    abstract suspend fun upsertRecent(entity: RecentToolEntity)
 
     @Insert
-    protected abstract suspend fun insertHistory(entity: HistoryEntryEntity)
+    abstract suspend fun insertHistory(entity: HistoryEntryEntity)
 
     @Query("DELETE FROM favorite_tools WHERE toolId = :toolId")
     abstract suspend fun deleteFavorite(toolId: String)
