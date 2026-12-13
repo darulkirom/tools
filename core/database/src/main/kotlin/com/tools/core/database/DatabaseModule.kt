@@ -16,8 +16,13 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): ToolsDatabase =
-        Room.databaseBuilder(context, ToolsDatabase::class.java, "tools.db").build()
+        Room.databaseBuilder(context, ToolsDatabase::class.java, "tools.db")
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideToolActivityDao(database: ToolsDatabase): ToolActivityDao = database.toolActivityDao()
+
+    @Provides
+    fun provideBackupDao(database: ToolsDatabase): BackupDao = database.backupDao()
 }

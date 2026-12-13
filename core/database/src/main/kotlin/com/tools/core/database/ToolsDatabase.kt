@@ -8,10 +8,13 @@ import androidx.room.RoomDatabase
         FavoriteToolEntity::class,
         RecentToolEntity::class,
         HistoryEntryEntity::class,
+        BackupEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class ToolsDatabase : RoomDatabase() {
     abstract fun toolActivityDao(): ToolActivityDao
+
+    abstract fun backupDao(): BackupDao
 }
