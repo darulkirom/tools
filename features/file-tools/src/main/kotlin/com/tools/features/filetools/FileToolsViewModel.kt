@@ -96,14 +96,6 @@ class FileToolsViewModel @Inject constructor(
         }
     }
 
-    fun onSearchQueryChange(query: String) {
-        local.update { it.copy(searchQuery = query) }
-    }
-
-    fun onEntryFilterChange(filter: FileEntryFilter) {
-        local.update { it.copy(entryFilter = filter) }
-    }
-
     fun onShizukuPathChange(path: String) {
         local.update { it.copy(shizukuPath = path) }
     }

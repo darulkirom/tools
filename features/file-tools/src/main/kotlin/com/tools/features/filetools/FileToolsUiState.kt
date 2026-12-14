@@ -5,8 +5,6 @@ import androidx.compose.runtime.Immutable
 import com.tools.domain.model.FileMetadata
 import com.tools.domain.model.ShizukuStatus
 
-internal enum class FileEntryFilter { ALL, FOLDERS, FILES }
-
 internal const val DEFAULT_SHIZUKU_PATH = "/sdcard/Android/data"
 
 /** Pesan sekali tampil. [id] membedakan dua pesan yang teksnya sama. */
@@ -29,6 +27,4 @@ data class FileToolsUiState(
     val isBusy: Boolean = false,
     val message: UiMessage? = null,
     val shizukuPath: String = DEFAULT_SHIZUKU_PATH,
-    val searchQuery: String = "",
-    val entryFilter: FileEntryFilter = FileEntryFilter.ALL,
 )

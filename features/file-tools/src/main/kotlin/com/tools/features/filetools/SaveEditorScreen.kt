@@ -3,6 +3,7 @@ package com.tools.features.filetools
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.ToolsSearchField
+import com.tools.core.designsystem.components.ToolsFilterChip
 import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 
 @Composable
@@ -39,6 +42,8 @@ fun SaveEditorRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<SaveEditorField?>(null) }
     var input by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedType by remember { mutableStateOf("Todos") }
 
     val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
@@ -67,12 +72,45 @@ fun SaveEditorRoute(
             if (!state.loading && state.fields.isEmpty() && state.error == null) {
                 Text("Dokumen JSON kosong atau tidak memiliki nilai yang dapat ditampilkan.")
             }
+            val visibleFields = remember(state.fields, searchQuery, selectedType) {
+                val query = searchQuery.trim()
+                state.fields.filter { field ->
+                    val matchesQuery = query.isEmpty() ||
+                        field.label.contains(query, ignoreCase = true) ||
+                        field.path.toString().contains(query, ignoreCase = true) ||
+                        field.value.contains(query, ignoreCase = true)
+                    val matchesType = selectedType == "Todos" || field.type == selectedType
+                    matchesQuery && matchesType
+                }
+            }
+            ToolsSearchField(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                placeholder = "Cari key, path, atau value…",
+                clearDescription = "Hapus pencarian",
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Todos", "Teks", "Angka", "Boolean", "Null").forEach { type ->
+                    ToolsFilterChip(
+                        label = type,
+                        selected = selectedType == type,
+                        onClick = { selectedType = type },
+                    )
+                }
+            }
+            if (visibleFields.isEmpty() && state.fields.isNotEmpty()) {
+                Text(
+                    "Tidak ada data yang cocok dengan pencarian atau filter.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(state.fields, key = { it.path.toString() }) { field ->
+                items(visibleFields, key = { it.path.toString() }) { field ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),

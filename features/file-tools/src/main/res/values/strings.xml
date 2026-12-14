@@ -25,12 +25,6 @@
     <string name="filetools_shizuku_path_label">Path folder atau file</string>
     <string name="filetools_shizuku_open">Buka</string>
     <string name="browser_empty">Folder kosong</string>
-    <string name="browser_search_hint">Cari nama file atau folder</string>
-    <string name="browser_search_clear">Hapus pencarian</string>
-    <string name="browser_filter_all">Semua</string>
-    <string name="browser_filter_folders">Folder</string>
-    <string name="browser_filter_files">File</string>
-    <string name="browser_search_no_results">Tidak ada file atau folder yang cocok.</string>
     <string name="kind_folder">Folder</string>
     <string name="size_unknown">Ukuran tidak diketahui</string>
     <string name="date_unknown">Tidak diketahui</string>

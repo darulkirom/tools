@@ -52,8 +52,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.ToolsIcons
 import com.tools.core.designsystem.components.ToolsLargeTopBar
-import com.tools.core.designsystem.components.ToolsSearchField
-import com.tools.core.designsystem.components.ToolsFilterChip
 import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.toolsContentInsets
 import com.tools.domain.model.AccessMethod
@@ -102,8 +100,6 @@ fun FileToolsRoute(
         onRemoveLocation = viewModel::onRemoveSavedLocation,
         onEntryClick = viewModel::onEntryClick,
         onShizukuPathChange = viewModel::onShizukuPathChange,
-        onSearchQueryChange = viewModel::onSearchQueryChange,
-        onEntryFilterChange = viewModel::onEntryFilterChange,
         onOpenShizukuPath = viewModel::onOpenShizukuPath,
         onCloseSelected = viewModel::onCloseSelected,
         onBackup = viewModel::onBackupSelected,
@@ -127,8 +123,6 @@ internal class FileToolsActions(
     val onRemoveLocation: (FileMetadata) -> Unit,
     val onEntryClick: (FileMetadata) -> Unit,
     val onShizukuPathChange: (String) -> Unit,
-    val onSearchQueryChange: (String) -> Unit,
-    val onEntryFilterChange: (FileEntryFilter) -> Unit,
     val onOpenShizukuPath: () -> Unit,
     val onCloseSelected: () -> Unit,
     val onBackup: () -> Unit,
@@ -358,49 +352,9 @@ private fun BrowserContent(
     actions: FileToolsActions,
     modifier: Modifier = Modifier,
 ) {
-    val visibleEntries = remember(state.entries, state.searchQuery, state.entryFilter) {
-        val query = state.searchQuery.trim()
-        state.entries.filter { entry ->
-            val matchesQuery = query.isEmpty() || entry.name.contains(query, ignoreCase = true)
-            val matchesFilter = when (state.entryFilter) {
-                FileEntryFilter.ALL -> true
-                FileEntryFilter.FOLDERS -> entry.isDirectory
-                FileEntryFilter.FILES -> !entry.isDirectory
-            }
-            matchesQuery && matchesFilter
-        }
-    }
     Column(modifier = modifier.fillMaxSize()) {
         if (state.isLoading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        }
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            ToolsSearchField(
-                query = state.searchQuery,
-                onQueryChange = actions.onSearchQueryChange,
-                placeholder = stringResource(R.string.browser_search_hint),
-                clearDescription = stringResource(R.string.browser_search_clear),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToolsFilterChip(
-                    selected = state.entryFilter == FileEntryFilter.ALL,
-                    onClick = { actions.onEntryFilterChange(FileEntryFilter.ALL) },
-                    label = stringResource(R.string.browser_filter_all),
-                )
-                ToolsFilterChip(
-                    selected = state.entryFilter == FileEntryFilter.FOLDERS,
-                    onClick = { actions.onEntryFilterChange(FileEntryFilter.FOLDERS) },
-                    label = stringResource(R.string.browser_filter_folders),
-                )
-                ToolsFilterChip(
-                    selected = state.entryFilter == FileEntryFilter.FILES,
-                    onClick = { actions.onEntryFilterChange(FileEntryFilter.FILES) },
-                    label = stringResource(R.string.browser_filter_files),
-                )
-            }
         }
         if (!state.isLoading && state.entries.isEmpty()) {
             Text(
@@ -409,16 +363,9 @@ private fun BrowserContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(24.dp),
             )
-        } else if (!state.isLoading && visibleEntries.isEmpty()) {
-            Text(
-                text = stringResource(R.string.browser_search_no_results),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(24.dp),
-            )
         }
-        LazyColumn(modifier = Modifier.weight(1f)) {
-            items(visibleEntries, key = { it.ref.location }) { entry ->
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
+            items(state.entries, key = { it.ref.location }) { entry ->
                 ListItem(
                     modifier = Modifier.clickable { actions.onEntryClick(entry) },
                     headlineContent = { Text(entry.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
