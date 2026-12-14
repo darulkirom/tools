@@ -69,10 +69,17 @@ object SaveFormatDetector {
         return SaveFormatDetection(candidate, DetectionConfidence.LOW, reason, requiresSchema = true)
     }
 
-    private fun looksLikeJson(value: String): Boolean =
-        value.startsWith("{") || value.startsWith("[") || value == "null" ||
-            value == "true" || value == "false" ||
+    private fun looksLikeJson(value: String): Boolean {
+        if (value.startsWith("{")) return true
+        if (value.startsWith("[")) {
+            val firstArrayValue = value.drop(1).trimStart().firstOrNull()
+            if (firstArrayValue in setOf(']', '{', '[', '"', '-', 't', 'f', 'n') ||
+                firstArrayValue?.isDigit() == true
+            ) return true
+        }
+        return value == "null" || value == "true" || value == "false" ||
             value.firstOrNull()?.let { it == '"' || it == '-' || it.isDigit() } == true
+    }
 
     private fun looksLikeYaml(value: String): Boolean =
         value.startsWith("---") || YAML_KEY.containsMatchIn(value)
