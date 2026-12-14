@@ -144,7 +144,10 @@ internal fun visibleSaveEditorRows(
 
         val defaultExpanded = depth == 0 && node.isContainer
         val expanded = node.children.isNotEmpty() &&
-            (searchActive || field.path in expandedPaths || (defaultExpanded && field.path !in collapsedPaths))
+            (
+                field.path in expandedPaths ||
+                    ((searchActive || defaultExpanded) && field.path !in collapsedPaths)
+                )
         val descendantCount = if (node.isContainer) {
             node.children.sumOf { child ->
                 (if (child.field.editable) 1 else 0) + child.countEditableDescendants()
