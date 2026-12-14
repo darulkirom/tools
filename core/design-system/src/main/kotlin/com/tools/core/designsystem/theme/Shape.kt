@@ -11,4 +11,7 @@ val ToolsShapes = Shapes(
     medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(28.dp),
     extraLarge = RoundedCornerShape(36.dp),
+    largeIncreased = RoundedCornerShape(40.dp),
+    extraLargeIncreased = RoundedCornerShape(48.dp),
+    extraExtraLarge = RoundedCornerShape(56.dp),
 )
