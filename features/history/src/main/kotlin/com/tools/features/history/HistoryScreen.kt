@@ -12,16 +12,13 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.EmptyState
+import com.tools.core.designsystem.components.LoadingState
+import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.toolPresentation
 import com.tools.core.designsystem.toolsContentInsets
 import com.tools.domain.model.HistoryEntry
@@ -61,14 +61,14 @@ internal fun HistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     var showClearDialog by rememberSaveable { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = rememberToolsTopBarScroll()
     val hasEntries = state is HistoryUiState.Content && state.entries.isNotEmpty()
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.history_title)) },
+            ToolsLargeTopBar(
+                title = stringResource(R.string.history_title),
                 actions = {
                     IconButton(onClick = { showClearDialog = true }, enabled = hasEntries) {
                         Icon(
@@ -83,14 +83,7 @@ internal fun HistoryScreen(
         contentWindowInsets = toolsContentInsets,
     ) { padding ->
         when (state) {
-            HistoryUiState.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            HistoryUiState.Loading -> LoadingState(modifier = Modifier.padding(padding))
 
             HistoryUiState.Error -> EmptyState(
                 icon = Icons.Filled.Warning,

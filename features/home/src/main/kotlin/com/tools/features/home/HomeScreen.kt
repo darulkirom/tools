@@ -13,13 +13,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,6 +28,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.EmptyState
 import com.tools.core.designsystem.components.SectionHeader
+import com.tools.core.designsystem.components.LoadingState
+import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.components.ToolCard
 import com.tools.core.designsystem.toolsContentInsets
 
@@ -57,26 +57,19 @@ internal fun HomeScreen(
     onToggleFavorite: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.home_title)) },
+            ToolsLargeTopBar(
+                title = stringResource(R.string.home_title),
                 scrollBehavior = scrollBehavior,
             )
         },
         contentWindowInsets = toolsContentInsets,
     ) { padding ->
         when (state) {
-            HomeUiState.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            HomeUiState.Loading -> LoadingState(modifier = Modifier.padding(padding))
 
             HomeUiState.Error -> EmptyState(
                 icon = Icons.Filled.Warning,

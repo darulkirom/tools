@@ -9,20 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,6 +25,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.EmptyState
+import com.tools.core.designsystem.components.LoadingState
+import com.tools.core.designsystem.components.ToolsFilterChip
+import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.ToolsSearchField
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.components.ToolCard
 import com.tools.core.designsystem.labelRes
 import com.tools.core.designsystem.toolPresentation
@@ -68,26 +63,19 @@ internal fun ExploreScreen(
     onToggleFavorite: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.explore_title)) },
+            ToolsLargeTopBar(
+                title = stringResource(R.string.explore_title),
                 scrollBehavior = scrollBehavior,
             )
         },
         contentWindowInsets = toolsContentInsets,
     ) { padding ->
         when (state) {
-            ExploreUiState.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            ExploreUiState.Loading -> LoadingState(modifier = Modifier.padding(padding))
 
             ExploreUiState.Error -> EmptyState(
                 icon = Icons.Filled.Warning,
@@ -137,41 +125,28 @@ private fun ExploreContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "search") {
-            OutlinedTextField(
-                value = state.query,
-                onValueChange = onQueryChange,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = androidx.compose.material3.MaterialTheme.shapes.extraLarge,
-                placeholder = { Text(stringResource(R.string.explore_search_placeholder)) },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { onQueryChange("") }) {
-                            Icon(
-                                imageVector = Icons.Filled.Clear,
-                                contentDescription = stringResource(R.string.explore_clear_search),
-                            )
-                        }
-                    }
-                },
+            ToolsSearchField(
+                query = state.query,
+                onQueryChange = onQueryChange,
+                placeholder = stringResource(R.string.explore_search_placeholder),
+                clearDescription = stringResource(R.string.explore_clear_search),
             )
         }
 
         item(key = "filters") {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item(key = "all") {
-                    FilterChip(
+                    ToolsFilterChip(
                         selected = state.selectedCategory == null,
                         onClick = { onCategorySelected(null) },
-                        label = { Text(stringResource(R.string.explore_filter_all)) },
+                        label = stringResource(R.string.explore_filter_all),
                     )
                 }
                 items(state.categories, key = { it.name }) { category ->
-                    FilterChip(
+                    ToolsFilterChip(
                         selected = state.selectedCategory == category,
                         onClick = { onCategorySelected(category) },
-                        label = { Text(stringResource(category.labelRes())) },
+                        label = stringResource(category.labelRes()),
                     )
                 }
             }
