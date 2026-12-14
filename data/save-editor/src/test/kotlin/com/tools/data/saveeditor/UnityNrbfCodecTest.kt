@@ -24,6 +24,7 @@ class UnityNrbfCodecTest {
     @Test fun readsPrimitiveArray() {
         val bytes = stream { out ->
             out.writeByte(15) // ArraySinglePrimitive
+            out.writeInt(2) // objectId
             out.writeInt(3)
             out.writeByte(7) // Int32
             out.writeInt(10)
