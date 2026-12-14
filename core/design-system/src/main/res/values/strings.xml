@@ -1,21 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tool_save_editor_name">Save Editor</string>
-    <string name="tool_save_editor_description">Edit file save game dari Android dan PC dengan parser terstruktur, backup otomatis, serta undo dan redo.</string>
+    <string name="tool_save_editor_description">Edit game saves from Android and PC with a structured parser, automatic backups, and undo and redo.</string>
     <string name="tool_file_tools_name">File Tools</string>
-    <string name="tool_file_tools_description">Akses file lewat Storage Access Framework dan Shizuku opsional, lengkap dengan sistem backup.</string>
-    <string name="tool_unknown_name">Tool tidak dikenal</string>
-    <string name="tool_unknown_description">Tool ini tidak ada dalam katalog aplikasi.</string>
+    <string name="tool_file_tools_description">Pick files and folders, see their details, and keep safe backups before you change anything.</string>
+    <string name="tool_unknown_name">Unknown tool</string>
+    <string name="tool_unknown_description">This tool is not in the app catalog.</string>
 
-    <string name="category_editors">Editor</string>
-    <string name="category_files">File</string>
-    <string name="category_utilities">Utilitas</string>
+    <string name="category_editors">Editors</string>
+    <string name="category_files">Files</string>
+    <string name="category_utilities">Utilities</string>
 
-    <string name="availability_available">Siap digunakan</string>
-    <string name="availability_coming_soon">Dalam pengembangan</string>
-    <string name="availability_planned_phase">Direncanakan fase %1$d</string>
+    <string name="availability_available">Ready</string>
+    <string name="availability_coming_soon">Coming soon</string>
 
-    <string name="cd_add_favorite">Tambahkan ke favorit</string>
-    <string name="cd_remove_favorite">Hapus dari favorit</string>
-    <string name="cd_navigate_back">Kembali</string>
+    <string name="cd_add_favorite">Add to favorites</string>
+    <string name="cd_remove_favorite">Remove from favorites</string>
+    <string name="cd_navigate_back">Back</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_loading">Loading</string>
+
+    <string name="common_done">Done</string>
+    <string name="common_close">Close</string>
+
+    <string name="location_internal">Internal storage</string>
+    <string name="location_external">External storage</string>
+    <string name="location_other">Other location</string>
+    <string name="location_shizuku">System path</string>
+    <string name="location_with_path">%1$s · %2$s</string>
+
+    <string name="file_kind_folder">Folder</string>
+    <string name="file_kind_audio">Audio</string>
+    <string name="file_kind_image">Image</string>
+    <string name="file_kind_video">Video</string>
+    <string name="file_kind_json">JSON</string>
+    <string name="file_kind_xml">XML</string>
+    <string name="file_kind_text">Text</string>
+    <string name="file_kind_database">Database</string>
+    <string name="file_kind_archive">Archive</string>
+    <string name="file_kind_data">Data file</string>
+    <string name="file_kind_other">File</string>
 </resources>

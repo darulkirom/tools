@@ -10,12 +10,20 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.tools.domain.model.ToolAvailability
 import com.tools.domain.model.ToolCategory
 
-/** Teks dan ikon sebuah tool. Domain hanya menyimpan ID; presentasi dipetakan di sini. */
+/** Peran warna container yang dipakai ikon sebuah tool. */
+enum class ToolAccent { PRIMARY, SECONDARY, TERTIARY }
+
+/** Bentuk Material Expressive yang menjadi identitas visual sebuah tool. */
+enum class ToolShapeKind { COOKIE, CLOVER, SUNNY, GEM }
+
+/** Teks, ikon, warna, dan bentuk sebuah tool. Domain hanya menyimpan ID; presentasi dipetakan di sini. */
 @Immutable
 data class ToolPresentation(
     @StringRes val name: Int,
     @StringRes val description: Int,
     val icon: ImageVector,
+    val accent: ToolAccent,
+    val shapeKind: ToolShapeKind,
 )
 
 fun toolPresentation(toolId: String?): ToolPresentation = when (toolId) {
@@ -23,16 +31,22 @@ fun toolPresentation(toolId: String?): ToolPresentation = when (toolId) {
         name = R.string.tool_save_editor_name,
         description = R.string.tool_save_editor_description,
         icon = Icons.Filled.Edit,
+        accent = ToolAccent.TERTIARY,
+        shapeKind = ToolShapeKind.CLOVER,
     )
     "file_tools" -> ToolPresentation(
         name = R.string.tool_file_tools_name,
         description = R.string.tool_file_tools_description,
         icon = Icons.Filled.Build,
+        accent = ToolAccent.PRIMARY,
+        shapeKind = ToolShapeKind.COOKIE,
     )
     else -> ToolPresentation(
         name = R.string.tool_unknown_name,
         description = R.string.tool_unknown_description,
         icon = Icons.Filled.Info,
+        accent = ToolAccent.SECONDARY,
+        shapeKind = ToolShapeKind.GEM,
     )
 }
 
