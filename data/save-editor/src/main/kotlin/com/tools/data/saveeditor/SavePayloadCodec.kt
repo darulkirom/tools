@@ -25,6 +25,7 @@ class SavePayloadCodec(
         val document: SaveDocument,
         val displayFormat: String,
         val gzipWrapped: Boolean,
+        val nrbfParsed: UnityNrbfCodec.Parsed? = null,
     )
 
     fun parse(bytes: ByteArray, fileName: String): Opened {
@@ -32,6 +33,23 @@ class SavePayloadCodec(
         val gzip = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
         val payload = if (gzip) expandGzip(bytes) else bytes
         val detection = SaveFormatDetector.detect(payload, fileName)
+        if (detection.format == DetectedSaveFormat.UNITY_BINARY_FORMATTER) {
+            val parsed = UnityNrbfCodec.parse(payload)
+            val root = when (val value = parsed.value) {
+                is UnityNrbfCodec.Value.Text -> com.tools.domain.saveeditor.SaveValue.StringValue(value.value)
+                is UnityNrbfCodec.Value.Primitive -> value.value.toSaveValue()
+                is UnityNrbfCodec.Value.PrimitiveArray -> com.tools.domain.saveeditor.SaveValue.Array(value.values.map { it.toSaveValue() })
+                is UnityNrbfCodec.Value.StringArray -> com.tools.domain.saveeditor.SaveValue.Array(value.values.map { item ->
+                    item?.let { com.tools.domain.saveeditor.SaveValue.StringValue(it) } ?: com.tools.domain.saveeditor.SaveValue.NullValue
+                })
+            }
+            return Opened(
+                SaveDocument(com.tools.domain.saveeditor.SaveFormat.UNITY_NRBF, root),
+                if (gzip) "GZIP + Unity BinaryFormatter" else "Unity BinaryFormatter (.dat)",
+                gzip,
+                parsed,
+            )
+        }
         if (detection.format != DetectedSaveFormat.JSON) {
             val detail = when (detection.format) {
                 DetectedSaveFormat.SQLITE -> "SQLite terdeteksi, tetapi editor tabel SQLite belum tersedia."
@@ -61,12 +79,21 @@ class SavePayloadCodec(
     }
 
     fun serialize(opened: Opened): ByteArray {
-        val json = jsonCodec.serialize(opened.document).toByteArray(Charsets.UTF_8)
-        return if (!opened.gzipWrapped) json else {
+        val raw = opened.nrbfParsed?.let { UnityNrbfCodec.serialize(it, opened.document.root) }
+            ?: jsonCodec.serialize(opened.document).toByteArray(Charsets.UTF_8)
+        return if (!opened.gzipWrapped) raw else {
             val output = ByteArrayOutputStream()
-            GZIPOutputStream(output).use { it.write(json) }
+            GZIPOutputStream(output).use { it.write(raw) }
             output.toByteArray()
         }
+    }
+
+    private fun Any.toSaveValue(): com.tools.domain.saveeditor.SaveValue = when (this) {
+        is Boolean -> com.tools.domain.saveeditor.SaveValue.BooleanValue(this)
+        is Char -> com.tools.domain.saveeditor.SaveValue.StringValue(toString())
+        is Number -> com.tools.domain.saveeditor.SaveValue.NumberValue(toString())
+        is UShort, is UInt, is ULong -> com.tools.domain.saveeditor.SaveValue.NumberValue(toString())
+        else -> throw SaveDocumentException("Primitive NRBF tidak dapat ditampilkan.")
     }
 
     private fun expandGzip(bytes: ByteArray): ByteArray {
