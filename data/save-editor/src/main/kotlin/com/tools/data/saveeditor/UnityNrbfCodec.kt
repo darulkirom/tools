@@ -23,7 +23,7 @@ object UnityNrbfCodec {
     sealed interface Value {
         data class Text(val value: String) : Value
         data class Primitive(val type: Int, val value: Any) : Value
-        data class PrimitiveArray(val type: Int, val values: List<Any>) : Value
+        data class PrimitiveArray(val objectId: Int, val type: Int, val values: List<Any>) : Value
         data class StringArray(val values: List<String?>) : Value
     }
 
@@ -92,7 +92,7 @@ object UnityNrbfCodec {
                 val array = root as? SaveValue.Array ?: fail("Root NRBF ini harus berupa array.")
                 if (array.items.size > MAX_ITEMS) fail("Jumlah elemen array melebihi batas.")
                 out.writeByte(ARRAY_SINGLE_PRIMITIVE)
-                out.writeInt(2)
+                out.writeInt(original.objectId)
                 out.writeInt(array.items.size)
                 out.writeByte(original.type)
                 array.items.forEach { item -> writePrimitiveValue(out, original.type, item.asPrimitive(original.type)) }
@@ -135,9 +135,9 @@ object UnityNrbfCodec {
             2, 10 -> out.writeByte(value as Byte)
             3 -> out.writeChar(value as Char)
             6 -> out.writeDouble(value as Double)
-            7 -> out.writeInt(value as Int)
-            8 -> out.writeLong(value as Long)
-            9 -> out.writeShort(value as Short)
+            7 -> out.writeShort(value as Short)
+            8 -> out.writeInt(value as Int)
+            9 -> out.writeLong(value as Long)
             11 -> out.writeFloat(value as Float)
             14 -> out.writeShort((value as UShort).toInt())
             15 -> out.writeInt((value as UInt).toInt())
@@ -202,9 +202,9 @@ object UnityNrbfCodec {
         2 -> input.readByte() // Byte
         3 -> input.readChar() // Char
         6 -> input.readDouble()
-        7 -> input.readInt()
-        8 -> input.readLong()
-        9 -> input.readShort()
+        7 -> input.readShort()
+        8 -> input.readInt()
+        9 -> input.readLong()
         10 -> input.readByte() // SByte
         11 -> input.readFloat()
         14 -> input.readUnsignedShort()
