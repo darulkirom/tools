@@ -140,7 +140,7 @@ private fun ToolDetailContent(
             .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ToolIcon(icon = presentation.icon, size = 96)
+        ToolIcon(presentation = presentation, size = 96.dp)
         Text(
             text = stringResource(presentation.name),
             style = MaterialTheme.typography.headlineMedium,
@@ -171,7 +171,6 @@ private fun ToolDetailContent(
                 DetailRow(label = stringResource(R.string.detail_status_label)) {
                     AvailabilityBadge(
                         availability = tool.availability,
-                        plannedPhase = tool.plannedPhase,
                     )
                 }
             }
