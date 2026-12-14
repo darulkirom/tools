@@ -3,19 +3,18 @@ package com.tools.features.filetools
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -26,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -34,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.ToolsLargeTopBar
 import com.tools.core.designsystem.components.ToolsSearchField
 import com.tools.core.designsystem.components.rememberToolsTopBarScroll
+import com.tools.domain.saveeditor.SavePath
 
 @Composable
 fun SaveEditorRoute(
@@ -45,15 +44,24 @@ fun SaveEditorRoute(
     var editing by remember { mutableStateOf<SaveEditorField?>(null) }
     var input by remember { mutableStateOf("") }
     var searchQuery by remember { mutableStateOf("") }
-    var collapsedSections by remember(state.fields) { mutableStateOf(emptySet<String>()) }
+    var expandedPaths by remember { mutableStateOf(emptySet<SavePath>()) }
+    var collapsedPaths by remember { mutableStateOf(emptySet<SavePath>()) }
 
     val scrollBehavior = rememberToolsTopBarScroll()
+    val tree = remember(state.fields) { buildSaveEditorTree(state.fields) }
     val editableCount = remember(state.fields) { state.fields.count { it.editable } }
-    val visibleFieldsBySection = remember(state.fields, searchQuery) {
-        val query = searchQuery.trim()
-        searchSaveFields(state.fields, query).groupBy { it.section }
+    val matchingFields = remember(state.fields, searchQuery) {
+        searchSaveFields(state.fields, searchQuery)
     }
-    val sectionCount = remember(state.fields) { state.fields.map { it.section }.distinct().size }
+    val visibleRows = remember(tree, matchingFields, expandedPaths, collapsedPaths, searchQuery) {
+        visibleSaveEditorRows(
+            tree = tree,
+            visiblePaths = matchingFields.mapTo(mutableSetOf()) { it.path },
+            expandedPaths = expandedPaths,
+            collapsedPaths = collapsedPaths,
+            searchActive = searchQuery.isNotBlank(),
+        )
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -88,7 +96,7 @@ fun SaveEditorRoute(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Text(
-                        "$editableCount nilai · ${state.fields.size} entri di $sectionCount bagian",
+                        "$editableCount nilai · ${state.fields.size} field",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -104,81 +112,100 @@ fun SaveEditorRoute(
                 query = searchQuery,
                 onQueryChange = {
                     searchQuery = it
-                    if (it.isNotBlank()) collapsedSections = emptySet()
                 },
-                placeholder = "Cari nama atau nilai",
+                placeholder = "Cari field, nama, atau nilai",
                 clearDescription = "Hapus pencarian",
             )
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (visibleFieldsBySection.isEmpty() && state.fields.isNotEmpty()) {
+                if (visibleRows.isEmpty() && state.fields.isNotEmpty()) {
                     item(key = "no-results") {
                         Text(
-                            "Tidak ada data dengan nama atau nilai tersebut.",
+                            "Tidak ada field dengan nama atau nilai tersebut.",
                             modifier = Modifier.padding(16.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                visibleFieldsBySection.forEach { (section, fields) ->
-                    val isExpanded = section !in collapsedSections
-                    item(key = "section:$section") {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.extraLarge,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            ),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
-                                    Text(section, style = MaterialTheme.typography.titleLarge)
-                                    Text(
-                                        "${fields.count { it.editable }} nilai · ${fields.size} entri",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    )
-                                }
-                                TextButton(
-                                    onClick = {
-                                        collapsedSections = if (section in collapsedSections) {
-                                            collapsedSections - section
-                                        } else {
-                                            collapsedSections + section
-                                        }
-                                    },
-                                ) {
-                                    Text(if (isExpanded) "Tutup" else "Buka")
-                                }
-                            }
+                items(visibleRows, key = { "field:${it.node.field.path}" }) { row ->
+                    val node = row.node
+                    val field = node.field
+                    val path = field.path
+                    val toggleExpanded = {
+                        if (row.expanded) {
+                            expandedPaths = expandedPaths - path
+                            collapsedPaths = collapsedPaths + path
+                        } else {
+                            expandedPaths = expandedPaths + path
+                            collapsedPaths = collapsedPaths - path
                         }
                     }
-                    if (isExpanded) {
-                        items(fields, key = { "field:${it.path}" }) { field ->
-                            ListItem(
-                                headlineContent = { Text(field.displayLabel()) },
-                                supportingContent = { Text(field.value) },
-                                overlineContent = { Text(field.type) },
-                                trailingContent = {
-                                    if (field.editable) {
-                                        TextButton(
-                                            onClick = { editing = field; input = field.value },
-                                            enabled = !state.saving,
-                                        ) {
-                                            Text("Edit")
+                    val rowColor = when {
+                        row.depth == 0 && node.isContainer -> MaterialTheme.colorScheme.primaryContainer
+                        node.isContainer -> MaterialTheme.colorScheme.secondaryContainer
+                        else -> MaterialTheme.colorScheme.surfaceContainerLow
+                    }
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = (row.depth.coerceAtMost(4) * 12).dp),
+                        shape = when {
+                            row.depth == 0 -> MaterialTheme.shapes.extraLarge
+                            node.isContainer -> MaterialTheme.shapes.large
+                            else -> MaterialTheme.shapes.medium
+                        },
+                        colors = CardDefaults.cardColors(containerColor = rowColor),
+                    ) {
+                        ListItem(
+                            headlineContent = {
+                                Text(
+                                    field.localLabel(),
+                                    style = if (node.isContainer) {
+                                        MaterialTheme.typography.titleMedium
+                                    } else {
+                                        MaterialTheme.typography.bodyLarge
+                                    },
+                                )
+                            },
+                            supportingContent = {
+                                Text(
+                                    if (node.isContainer) {
+                                        when {
+                                            node.children.isEmpty() -> field.value
+                                            row.editableDescendantCount > 0 ->
+                                                "${node.children.size} field langsung · ${row.editableDescendantCount} nilai"
+                                            else -> "${node.children.size} item"
                                         }
+                                    } else {
+                                        field.value
+                                    },
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            overlineContent = if (field.editable) {
+                                { Text(field.type, style = MaterialTheme.typography.labelSmall) }
+                            } else {
+                                null
+                            },
+                            trailingContent = {
+                                when {
+                                    field.editable -> TextButton(
+                                        onClick = { editing = field; input = field.value },
+                                        enabled = !state.saving,
+                                    ) {
+                                        Text("Edit")
                                     }
-                                },
-                                tonalElevation = 1.dp,
-                            )
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        }
+                                    node.children.isNotEmpty() -> TextButton(onClick = toggleExpanded) {
+                                        Text(if (row.expanded) "Tutup" else "Buka")
+                                    }
+                                }
+                            },
+                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            tonalElevation = if (node.isContainer) 1.dp else 0.dp,
+                        )
                     }
                 }
             }

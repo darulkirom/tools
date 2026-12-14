@@ -13,6 +13,21 @@ data class SaveEditorField(
     val editable: Boolean,
 )
 
+data class SaveEditorTreeNode(
+    val field: SaveEditorField,
+    val children: List<SaveEditorTreeNode>,
+) {
+    val isContainer: Boolean
+        get() = field.type == "Objek" || field.type == "Daftar"
+}
+
+data class VisibleSaveEditorRow(
+    val node: SaveEditorTreeNode,
+    val depth: Int,
+    val expanded: Boolean,
+    val editableDescendantCount: Int,
+)
+
 internal fun flattenSaveFields(root: SaveValue): List<SaveEditorField> {
     val result = mutableListOf<SaveEditorField>()
 
@@ -64,6 +79,19 @@ internal fun flattenSaveFields(root: SaveValue): List<SaveEditorField> {
     return result
 }
 
+internal fun buildSaveEditorTree(fields: List<SaveEditorField>): List<SaveEditorTreeNode> {
+    val fieldsByParent = fields.groupBy { field ->
+        SavePath(field.path.segments.dropLast(1))
+    }
+
+    fun childrenOf(parent: SavePath): List<SaveEditorTreeNode> =
+        fieldsByParent[parent].orEmpty().map { field ->
+            SaveEditorTreeNode(field, childrenOf(field.path))
+        }
+
+    return childrenOf(SavePath.Root)
+}
+
 internal fun searchSaveFields(
     fields: List<SaveEditorField>,
     query: String,
@@ -72,19 +100,74 @@ internal fun searchSaveFields(
     if (normalizedQuery.isEmpty()) return fields
 
     val matches = fields.filter { field ->
-        field.label.contains(normalizedQuery, ignoreCase = true) ||
+        field.displayLabel().contains(normalizedQuery, ignoreCase = true) ||
             field.path.toString().contains(normalizedQuery, ignoreCase = true) ||
             field.value.contains(normalizedQuery, ignoreCase = true)
     }
-    val matchedObjectPaths = matches.mapNotNull { field ->
-        field.path.segments.dropLast(1).takeIf { it.isNotEmpty() }
-    }.toSet()
+    val includedPaths = matches.mapTo(mutableSetOf()) { it.path }
 
-    return fields.filter { field ->
-        field in matches ||
-            field.path.segments in matchedObjectPaths ||
-            field.path.segments.dropLast(1) in matchedObjectPaths
+    matches.forEach { match ->
+        if (match.editable) {
+            val parent = match.path.segments.dropLast(1)
+            fields.asSequence()
+                .filter { it.path.segments.dropLast(1) == parent }
+                .forEach { includedPaths += it.path }
+        } else {
+            fields.asSequence()
+                .filter { it.path.segments.size > match.path.segments.size }
+                .filter { it.path.segments.take(match.path.segments.size) == match.path.segments }
+                .forEach { includedPaths += it.path }
+        }
     }
+
+    val pathsWithAncestors = includedPaths.toMutableSet()
+    includedPaths.forEach { path ->
+        for (size in 1 until path.segments.size) {
+            pathsWithAncestors += SavePath(path.segments.take(size))
+        }
+    }
+    return fields.filter { it.path in pathsWithAncestors }
+}
+
+internal fun visibleSaveEditorRows(
+    tree: List<SaveEditorTreeNode>,
+    visiblePaths: Set<SavePath>,
+    expandedPaths: Set<SavePath>,
+    collapsedPaths: Set<SavePath>,
+    searchActive: Boolean,
+): List<VisibleSaveEditorRow> {
+    val rows = mutableListOf<VisibleSaveEditorRow>()
+
+    fun visit(node: SaveEditorTreeNode, depth: Int) {
+        val field = node.field
+        if (field.path !in visiblePaths) return
+
+        val defaultExpanded = depth == 0 && node.isContainer
+        val expanded = node.children.isNotEmpty() &&
+            (searchActive || field.path in expandedPaths || (defaultExpanded && field.path !in collapsedPaths))
+        val descendantCount = if (node.isContainer) {
+            node.children.sumOf { child ->
+                (if (child.field.editable) 1 else 0) + child.countEditableDescendants()
+            }
+        } else {
+            0
+        }
+        rows += VisibleSaveEditorRow(node, depth, expanded, descendantCount)
+
+        if (expanded) node.children.forEach { visit(it, depth + 1) }
+    }
+
+    tree.forEach { visit(it, 0) }
+    return rows
+}
+
+private fun SaveEditorTreeNode.countEditableDescendants(): Int =
+    children.sumOf { (if (it.field.editable) 1 else 0) + it.countEditableDescendants() }
+
+internal fun SaveEditorField.localLabel(): String = when (val segment = path.segments.lastOrNull()) {
+    is SavePathSegment.Key -> segment.value
+    is SavePathSegment.Index -> "[${segment.value}]"
+    null -> label
 }
 
 internal fun SaveEditorField.displayLabel(): String {

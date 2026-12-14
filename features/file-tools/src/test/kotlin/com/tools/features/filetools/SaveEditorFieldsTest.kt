@@ -47,6 +47,16 @@ class SaveEditorFieldsTest {
         assertTrue(results.any { it.label == "warehouse.items[0].quantity" && it.value == "6" })
         assertFalse(results.any { it.label == "warehouse.items[1].quantity" })
         assertEquals("items[0].quantity", results.single { it.value == "6" }.displayLabel())
+
+        val tree = buildSaveEditorTree(fields)
+        val rows = visibleSaveEditorRows(
+            tree = tree,
+            visiblePaths = results.mapTo(mutableSetOf()) { it.path },
+            expandedPaths = emptySet(),
+            collapsedPaths = emptySet(),
+            searchActive = true,
+        )
+        assertTrue(rows.any { it.node.field.value == "6" && it.node.field.localLabel() == "quantity" })
     }
 
     @Test
