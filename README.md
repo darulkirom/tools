@@ -56,4 +56,4 @@ Konfigurasi signing: [docs/SIGNING.md](docs/SIGNING.md).
 
 ## Rilis
 
-Tag `v*` memicu build, signing, dan publikasi APK beserta checksum SHA-256 ke GitHub Releases.
+Setiap push ke `main` yang lolos compile, unit test, lint, build, dan signing otomatis menerbitkan GitHub Release dengan versi patch berikutnya, APK, serta checksum SHA-256. Tag `v*` juga dapat digunakan untuk merilis versi tertentu.

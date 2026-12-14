@@ -15,6 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,8 +48,11 @@ fun SaveEditorRoute(
     var input by remember { mutableStateOf("") }
     var searchQuery by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf("Semua") }
+    var selectedSection by remember { mutableStateOf("Semua") }
 
     val scrollBehavior = rememberToolsTopBarScroll()
+    val sections = remember(state.fields) { state.fields.map { it.section }.distinct() }
+    val editableCount = remember(state.fields) { state.fields.count { it.editable } }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -63,9 +67,34 @@ fun SaveEditorRoute(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(state.formatLabel.ifBlank { "Save Editor" } + " · Edit terstruktur", style = MaterialTheme.typography.titleMedium)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        "Save siap diedit",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Text(
+                        state.formatLabel.ifBlank { "Membaca format save…" },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                    Text(
+                        "$editableCount nilai dapat diedit · ${state.fields.size - editableCount} struktur",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
             Text(
-                "JSON, GZIP+JSON, OSS2+GZIP berisi format yang didukung, dan sebagian struktur Unity BinaryFormatter (.dat) dapat diedit. Format yang belum didukung ditolak tanpa mengubah file asli. Batas file 2 MiB (hasil dekompresi 8 MiB).",
+                "Format yang belum didukung tidak akan diubah. Batas file 2 MiB; hasil dekompresi maksimal 8 MiB.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -75,7 +104,7 @@ fun SaveEditorRoute(
             if (!state.loading && state.fields.isEmpty() && state.error == null) {
                 Text("Dokumen tidak memiliki nilai yang dapat ditampilkan.")
             }
-            val visibleFields = remember(state.fields, searchQuery, selectedType) {
+            val visibleFields = remember(state.fields, searchQuery, selectedType, selectedSection) {
                 val query = searchQuery.trim()
                 state.fields.filter { field ->
                     val matchesQuery = query.isEmpty() ||
@@ -83,9 +112,15 @@ fun SaveEditorRoute(
                         field.path.toString().contains(query, ignoreCase = true) ||
                         field.value.contains(query, ignoreCase = true)
                     val matchesType = selectedType == "Semua" || field.type == selectedType
-                    matchesQuery && matchesType
+                    val matchesSection = selectedSection == "Semua" || field.section == selectedSection
+                    matchesQuery && matchesType && matchesSection
                 }
             }
+            Text(
+                "Menampilkan ${visibleFields.size} dari ${state.fields.size} item",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             ToolsSearchField(
                 query = searchQuery,
                 onQueryChange = { searchQuery = it },
@@ -96,7 +131,7 @@ fun SaveEditorRoute(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("Semua", "Teks", "Angka", "Boolean", "Null").forEach { type ->
+                listOf("Semua", "Teks", "Angka", "Boolean", "Null", "Objek", "Daftar").forEach { type ->
                     ToolsFilterChip(
                         label = type,
                         selected = selectedType == type,
@@ -104,9 +139,21 @@ fun SaveEditorRoute(
                     )
                 }
             }
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                (listOf("Semua") + sections).forEach { section ->
+                    ToolsFilterChip(
+                        label = section,
+                        selected = selectedSection == section,
+                        onClick = { selectedSection = section },
+                    )
+                }
+            }
             if (visibleFields.isEmpty() && state.fields.isNotEmpty()) {
                 Text(
-                    "Tidak ada data yang cocok dengan pencarian atau filter.",
+                    "Tidak ada field yang cocok dengan pencarian atau filter.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -116,20 +163,41 @@ fun SaveEditorRoute(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(visibleFields, key = { it.path.toString() }) { field ->
-                    Card(
+                items(visibleFields, key = { it.path }) { field ->
+                    ElevatedCard(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.elevatedCardColors(
+                            containerColor = if (field.editable) {
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            },
+                        ),
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(field.label, style = MaterialTheme.typography.titleSmall)
-                            Text(field.type, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(field.value, style = MaterialTheme.typography.bodyLarge)
-                            OutlinedButton(
-                                onClick = { editing = field; input = field.value },
-                                enabled = !state.saving,
-                            ) {
-                                Text("Ubah nilai")
+                            Text(
+                                field.label,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (field.editable) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                            Text(
+                                field.type,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (field.editable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                            Text(
+                                field.value,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = if (field.editable) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
+                            )
+                            if (field.editable) {
+                                OutlinedButton(
+                                    onClick = { editing = field; input = field.value },
+                                    enabled = !state.saving,
+                                ) {
+                                    Text("Ubah nilai")
+                                }
                             }
                         }
                     }
@@ -137,7 +205,7 @@ fun SaveEditorRoute(
             }
             Button(
                 onClick = viewModel::save,
-                enabled = !state.loading && !state.saving && state.error == null && state.fields.isNotEmpty(),
+                enabled = !state.loading && !state.saving && state.error == null && editableCount > 0,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text(if (state.saving) "Menyimpan…" else "Simpan perubahan") }
         }

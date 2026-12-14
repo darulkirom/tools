@@ -11,8 +11,6 @@ import com.tools.domain.repository.FileAccessRepository
 import com.tools.domain.saveeditor.SaveDocument
 import com.tools.domain.saveeditor.SaveDocumentEditor
 import com.tools.domain.saveeditor.SaveDocumentException
-import com.tools.domain.saveeditor.SavePath
-import com.tools.domain.saveeditor.SavePathSegment
 import com.tools.domain.saveeditor.SaveValue
 import com.tools.domain.usecase.CreateBackupUseCase
 import com.tools.domain.usecase.RestoreBackupUseCase
@@ -23,13 +21,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-data class SaveEditorField(
-    val path: SavePath,
-    val label: String,
-    val value: String,
-    val type: String,
-)
 
 data class SaveEditorUiState(
     val fileName: String = "",
@@ -78,7 +69,7 @@ class SaveEditorViewModel @Inject constructor(
                     throw SaveDocumentException("Tipe ini belum bisa diedit langsung")
             }
             document = SaveDocumentEditor.replace(current, field.path, replacement)
-            state.update { it.copy(fields = flatten(checkNotNull(document).root), error = null) }
+            state.update { it.copy(fields = flattenSaveFields(checkNotNull(document).root), error = null) }
         } catch (error: Exception) {
             state.update { it.copy(error = error.message ?: "Nilai tidak valid") }
         }
@@ -134,7 +125,7 @@ class SaveEditorViewModel @Inject constructor(
                     it.copy(
                         fileName = metadata.name,
                         formatLabel = opened.displayFormat,
-                        fields = flatten(opened.document.root),
+                        fields = flattenSaveFields(opened.document.root),
                         loading = false,
                     )
                 }
@@ -144,26 +135,6 @@ class SaveEditorViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    private fun flatten(root: SaveValue): List<SaveEditorField> {
-        val result = mutableListOf<SaveEditorField>()
-        fun visit(value: SaveValue, path: SavePath, label: String) {
-            when (value) {
-                is SaveValue.Object -> value.entries.forEach { (key, child) ->
-                    visit(child, SavePath(path.segments + SavePathSegment.Key(key)), if (label.isEmpty()) key else label + "." + key)
-                }
-                is SaveValue.Array -> value.items.forEachIndexed { index, child ->
-                    visit(child, SavePath(path.segments + SavePathSegment.Index(index)), label + "[" + index + "]")
-                }
-                is SaveValue.StringValue -> result += SaveEditorField(path, label, value.value, "Teks")
-                is SaveValue.NumberValue -> result += SaveEditorField(path, label, value.raw, "Angka")
-                is SaveValue.BooleanValue -> result += SaveEditorField(path, label, value.value.toString(), "Boolean")
-                SaveValue.NullValue -> result += SaveEditorField(path, label, "null", "Null")
-            }
-        }
-        visit(root, SavePath.Root, "root")
-        return result
     }
 
     private fun String.toSaveValue(): SaveValue {
