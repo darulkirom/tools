@@ -194,7 +194,8 @@ object UnityNrbfCodec {
     private fun writePrimitive(out: DataOutputStream, type: Int, value: Any) {
         when (type) {
             1 -> out.writeBoolean(value as Boolean)
-            2, 14 -> out.writeShort((value as Number).toInt())
+            2 -> out.writeByte((value as UByte).toInt())
+            14 -> out.writeShort((value as UShort).toInt())
             3 -> out.writeChar(value as Char)
             6 -> out.writeDouble(value as Double)
             7 -> out.writeShort(value as Short)
