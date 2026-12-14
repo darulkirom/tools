@@ -29,6 +29,7 @@ import com.tools.features.filetools.FileToolsRoute
 import com.tools.features.history.HistoryRoute
 import com.tools.features.home.HomeRoute
 import com.tools.features.settings.SettingsRoute
+import com.tools.app.updater.UpdateScreen
 
 private const val RAIL_MIN_WIDTH_DP = 600
 
@@ -100,6 +101,7 @@ private fun ToolsNavHost(navController: NavHostController) {
             SettingsRoute(
                 appVersion = BuildConfig.VERSION_NAME,
                 applicationId = BuildConfig.APPLICATION_ID,
+                onOpenUpdates = { navController.navigate("updates") },
             )
         }
         composable(
@@ -111,6 +113,7 @@ private fun ToolsNavHost(navController: NavHostController) {
                 onOpenTool = openTool,
             )
         }
+        composable("updates") { UpdateScreen(onBack = { navController.popBackStack() }) }
         composable(ToolsRoutes.FILE_TOOLS) {
             FileToolsRoute(
                 onBack = { navController.popBackStack() },

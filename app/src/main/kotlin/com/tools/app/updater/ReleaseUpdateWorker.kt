@@ -43,17 +43,14 @@ class ReleaseUpdateWorker(
 
             if (!isNewer(version, BuildConfig.VERSION_NAME)) return@withContext Result.success()
             val prefs = applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            val assets = release.optJSONArray("assets")
+            val checksumUrl = assets?.let { list -> (0 until list.length()).map { list.getJSONObject(it) }.firstOrNull { it.optString("name").endsWith(".apk.sha256") }?.optString("browser_download_url") }
+            prefs.edit().putString("latest_tag", version).putString("latest_apk_url", apk.optString("browser_download_url")).putString("latest_checksum_url", checksumUrl).putString("latest_release_url", release.optString("html_url")).putString("latest_release_body", release.optString("body")).putLong("last_checked_at", System.currentTimeMillis()).apply()
             if (prefs.getString(LAST_NOTIFIED_TAG, null) != version) {
                 val notified = UpdateNotifications.showAvailable(
                     applicationContext, version, release.optString("html_url"),
                 )
-                if (notified) prefs.edit()
-                    .putString(LAST_NOTIFIED_TAG, version)
-                    .putString("latest_tag", version)
-                    .putString("latest_apk_url", apk.optString("browser_download_url"))
-                    .putString("latest_release_url", release.optString("html_url"))
-                    .putString("latest_release_body", release.optString("body"))
-                    .apply()
+                if (notified) prefs.edit().putString(LAST_NOTIFIED_TAG, version).apply()
             }
             Result.success()
         } catch (_: Exception) {

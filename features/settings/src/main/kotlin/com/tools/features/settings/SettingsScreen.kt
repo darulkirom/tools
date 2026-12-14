@@ -37,6 +37,7 @@ import com.tools.domain.model.ThemeMode
 fun SettingsRoute(
     appVersion: String,
     applicationId: String,
+    onOpenUpdates: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -47,6 +48,7 @@ fun SettingsRoute(
         applicationId = applicationId,
         onThemeModeChange = viewModel::onThemeModeChange,
         onDynamicColorChange = viewModel::onDynamicColorChange,
+        onOpenUpdates = onOpenUpdates,
         modifier = modifier,
     )
 }
@@ -59,6 +61,7 @@ internal fun SettingsScreen(
     applicationId: String,
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onOpenUpdates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = rememberToolsTopBarScroll()
@@ -110,6 +113,7 @@ internal fun SettingsScreen(
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.settings_updates_title)) },
                         supportingContent = { Text(stringResource(R.string.settings_updates_summary)) },
+                        trailingContent = { androidx.compose.material3.TextButton(onClick = onOpenUpdates) { Text(stringResource(R.string.settings_updates_action)) } },
                     )
                 }
 

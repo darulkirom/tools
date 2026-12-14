@@ -12,8 +12,9 @@
     <string name="settings_modules_title">Kelola modul</string>
     <string name="settings_modules_summary">Belum tersedia. Direncanakan di fase 5.</string>
     <string name="settings_section_updates">Pembaruan</string>
-    <string name="settings_updates_title">Periksa pembaruan</string>
-    <string name="settings_updates_summary">Belum tersedia. Direncanakan di fase 6.</string>
+    <string name="settings_updates_title">Pembaruan aplikasi</string>
+    <string name="settings_updates_summary">Periksa versi terbaru, baca catatan rilis, dan pasang pembaruan.</string>
+    <string name="settings_updates_action">Buka</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_version">Versi</string>
     <string name="settings_application_id">ID aplikasi</string>
