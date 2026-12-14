@@ -34,7 +34,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,11 +43,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.ToolsIcons
+import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
+import com.tools.core.designsystem.toolsContentInsets
 import com.tools.domain.model.AccessMethod
 import com.tools.domain.model.FileMetadata
 import com.tools.domain.model.FileRef
@@ -140,32 +143,22 @@ internal fun FileToolsScreen(
         }
     }
 
+    val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = state.trail.lastOrNull()?.name ?: stringResource(R.string.filetools_title),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = actions.onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(DesignR.string.cd_navigate_back),
-                        )
-                    }
-                },
+            ToolsLargeTopBar(
+                title = state.trail.lastOrNull()?.name ?: stringResource(R.string.filetools_title),
+                onBack = actions.onBack,
                 actions = {
                     TextButton(onClick = actions.onOpenBackups) {
                         Text(stringResource(R.string.filetools_backups_action))
                     }
                 },
+                scrollBehavior = scrollBehavior,
             )
         },
+        contentWindowInsets = toolsContentInsets,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         if (state.trail.isEmpty()) {
@@ -411,8 +404,9 @@ private fun FileDetailSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(text = file.name, style = MaterialTheme.typography.titleLarge)

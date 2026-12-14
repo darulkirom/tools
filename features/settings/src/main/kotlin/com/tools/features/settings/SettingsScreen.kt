@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -82,59 +82,78 @@ internal fun SettingsScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(bottom = 24.dp),
             ) {
-                SectionTitle(stringResource(R.string.settings_section_appearance))
-                ThemeSelector(
-                    selected = settings.themeMode,
-                    onSelected = onThemeModeChange,
-                )
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_dynamic_color)) },
-                    supportingContent = { Text(stringResource(R.string.settings_dynamic_color_summary)) },
-                    trailingContent = {
-                        Switch(
-                            checked = settings.dynamicColor,
-                            onCheckedChange = onDynamicColorChange,
-                        )
-                    },
-                )
+                SettingsGroup(title = stringResource(R.string.settings_section_appearance)) {
+                    ThemeSelector(
+                        selected = settings.themeMode,
+                        onSelected = onThemeModeChange,
+                    )
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_dynamic_color)) },
+                        supportingContent = { Text(stringResource(R.string.settings_dynamic_color_summary)) },
+                        trailingContent = {
+                            Switch(
+                                checked = settings.dynamicColor,
+                                onCheckedChange = onDynamicColorChange,
+                            )
+                        },
+                    )
+                }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                SectionTitle(stringResource(R.string.settings_section_modules))
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_modules_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_modules_summary)) },
-                )
+                SettingsGroup(title = stringResource(R.string.settings_section_modules)) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_modules_title)) },
+                        supportingContent = { Text(stringResource(R.string.settings_modules_summary)) },
+                    )
+                }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                SectionTitle(stringResource(R.string.settings_section_updates))
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_updates_title)) },
-                    supportingContent = { Text(stringResource(R.string.settings_updates_summary)) },
-                )
+                SettingsGroup(title = stringResource(R.string.settings_section_updates)) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_updates_title)) },
+                        supportingContent = { Text(stringResource(R.string.settings_updates_summary)) },
+                    )
+                }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                SectionTitle(stringResource(R.string.settings_section_about))
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_version)) },
-                    supportingContent = { Text(appVersion) },
-                )
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.settings_application_id)) },
-                    supportingContent = { Text(applicationId) },
-                )
+                SettingsGroup(title = stringResource(R.string.settings_section_about)) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_version)) },
+                        supportingContent = { Text(appVersion) },
+                    )
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.settings_application_id)) },
+                        supportingContent = { Text(applicationId) },
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-    )
+private fun SettingsGroup(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                content()
+            }
+        }
+    }
 }
 
 @Composable
