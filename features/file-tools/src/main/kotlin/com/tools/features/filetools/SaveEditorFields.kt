@@ -18,7 +18,7 @@ data class SaveEditorTreeNode(
     val children: List<SaveEditorTreeNode>,
 ) {
     val isContainer: Boolean
-        get() = field.type == "Objek" || field.type == "Daftar"
+        get() = this.field.type == "Objek" || this.field.type == "Daftar"
 }
 
 data class VisibleSaveEditorRow(
