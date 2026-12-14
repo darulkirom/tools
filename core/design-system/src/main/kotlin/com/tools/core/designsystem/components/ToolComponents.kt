@@ -121,6 +121,53 @@ fun FavoriteButton(
     }
 }
 
+/** Kartu tool untuk daftar Beranda dan Jelajah. */
+@Composable
+fun ToolCard(
+    tool: ToolInfo,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val presentation = toolPresentation(tool.id)
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, top = 14.dp, end = 4.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ToolIcon(presentation = presentation, size = 52.dp)
+            Spacer(Modifier.width(16.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = stringResource(presentation.name),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(presentation.description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                AvailabilityBadge(
+                    availability = tool.availability,
+                    modifier = Modifier.padding(top = 5.dp),
+                )
+            }
+            FavoriteButton(isFavorite = isFavorite, onClick = onFavoriteClick)
+        }
+    }
+}
+
 /** Baris tool di dalam daftar bersegmen. */
 @Composable
 fun ToolListItem(
