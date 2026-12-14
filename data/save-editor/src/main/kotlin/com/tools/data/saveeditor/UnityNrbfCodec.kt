@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import com.tools.domain.saveeditor.SaveValue
 import java.nio.charset.StandardCharsets
 
 /**
@@ -69,6 +70,93 @@ object UnityNrbfCodec {
 
     /** Exact-byte export for an unmodified document. Editing requires a supported writer. */
     fun serializeUnmodified(parsed: Parsed): ByteArray = parsed.originalBytes.copyOf()
+
+    /** Rebuilds supported root records while preserving the NRBF stream header and primitive type. */
+    fun serialize(parsed: Parsed, root: SaveValue): ByteArray {
+        val body = ByteArrayOutputStream()
+        val out = DataOutputStream(body)
+        when (val original = parsed.value) {
+            is Value.Text -> {
+                val text = (root as? SaveValue.StringValue)?.value ?: fail("Root NRBF ini harus berupa teks.")
+                out.writeByte(BINARY_OBJECT_STRING)
+                out.writeInt(parsed.rootId)
+                writeString(out, text)
+            }
+            is Value.Primitive -> {
+                val value = root.asPrimitive(original.type)
+                out.writeByte(MEMBER_PRIMITIVE_TYPED)
+                out.writeByte(original.type)
+                writePrimitiveValue(out, original.type, value)
+            }
+            is Value.PrimitiveArray -> {
+                val array = root as? SaveValue.Array ?: fail("Root NRBF ini harus berupa array.")
+                if (array.items.size > MAX_ITEMS) fail("Jumlah elemen array melebihi batas.")
+                out.writeByte(ARRAY_SINGLE_PRIMITIVE)
+                out.writeInt(2)
+                out.writeInt(array.items.size)
+                out.writeByte(original.type)
+                array.items.forEach { item -> writePrimitiveValue(out, original.type, item.asPrimitive(original.type)) }
+            }
+            is Value.StringArray -> fail("Serialisasi ulang array string/object NRBF belum tersedia; file asli tidak diubah.")
+        }
+        out.writeByte(MESSAGE_END)
+        out.flush()
+        val stream = ByteArrayOutputStream()
+        DataOutputStream(stream).use { header ->
+            header.writeByte(SERIALIZED_STREAM_HEADER)
+            header.writeInt(parsed.rootId)
+            header.writeInt(-1)
+            header.writeInt(1)
+            header.writeInt(0)
+            header.write(body.toByteArray())
+        }
+        return stream.toByteArray()
+    }
+
+    private fun SaveValue.asPrimitive(type: Int): Any = when (type) {
+        1 -> (this as? SaveValue.BooleanValue)?.value ?: fail("Nilai harus boolean.")
+        2 -> (this as? SaveValue.NumberValue)?.raw?.toUByteOrNull()?.toByte() ?: fail("Nilai byte tidak valid.")
+        3 -> (this as? SaveValue.StringValue)?.value?.singleOrNull() ?: fail("Nilai char harus satu karakter.")
+        6 -> (this as? SaveValue.NumberValue)?.raw?.toDoubleOrNull() ?: fail("Nilai double tidak valid.")
+        7 -> (this as? SaveValue.NumberValue)?.raw?.toIntOrNull() ?: fail("Nilai int32 tidak valid.")
+        8 -> (this as? SaveValue.NumberValue)?.raw?.toLongOrNull() ?: fail("Nilai int64 tidak valid.")
+        9 -> (this as? SaveValue.NumberValue)?.raw?.toShortOrNull() ?: fail("Nilai int16 tidak valid.")
+        10 -> (this as? SaveValue.NumberValue)?.raw?.toByteOrNull() ?: fail("Nilai sbyte tidak valid.")
+        11 -> (this as? SaveValue.NumberValue)?.raw?.toFloatOrNull() ?: fail("Nilai float tidak valid.")
+        14 -> (this as? SaveValue.NumberValue)?.raw?.toUShortOrNull() ?: fail("Nilai uint16 tidak valid.")
+        15 -> (this as? SaveValue.NumberValue)?.raw?.toUIntOrNull() ?: fail("Nilai uint32 tidak valid.")
+        16 -> (this as? SaveValue.NumberValue)?.raw?.toULongOrNull() ?: fail("Nilai uint64 tidak valid.")
+        else -> fail("Tipe primitive NRBF $type belum dapat diedit.")
+    }
+
+    private fun writePrimitiveValue(out: DataOutputStream, type: Int, value: Any) {
+        when (type) {
+            1 -> out.writeBoolean(value as Boolean)
+            2, 10 -> out.writeByte(value as Byte)
+            3 -> out.writeChar(value as Char)
+            6 -> out.writeDouble(value as Double)
+            7 -> out.writeInt(value as Int)
+            8 -> out.writeLong(value as Long)
+            9 -> out.writeShort(value as Short)
+            11 -> out.writeFloat(value as Float)
+            14 -> out.writeShort((value as UShort).toInt())
+            15 -> out.writeInt((value as UInt).toInt())
+            16 -> out.writeLong((value as ULong).toLong())
+            else -> fail("Tipe primitive NRBF $type belum dapat ditulis.")
+        }
+    }
+
+    private fun writeString(out: DataOutputStream, value: String) {
+        val bytes = value.toByteArray(StandardCharsets.UTF_8)
+        if (bytes.size > MAX_STRING_BYTES) fail("String melebihi batas aman.")
+        var length = bytes.size
+        while (length >= 0x80) {
+            out.writeByte((length and 0x7f) or 0x80)
+            length = length ushr 7
+        }
+        out.writeByte(length)
+        out.write(bytes)
+    }
 
     private fun readPrimitive(input: DataInputStream): Value.Primitive {
         val type = input.readUnsignedByte()
