@@ -64,8 +64,10 @@ class UpdateViewModel(app:Application):AndroidViewModel(app){
             prefs.edit().putString("latest_tag",tag).putString("latest_apk_url",apk.getString("browser_download_url"))
                 .putString("latest_checksum_url",sum.getString("browser_download_url")).putString("latest_release_body",release.optString("body"))
                 .putString("latest_release_url",release.optString("html_url")).apply()
-            val sent=UpdateNotifications.showAvailable(getApplication(),tag,release.optString("html_url"))
-            if(sent)prefs.edit().putString("last_notified_tag",tag).apply()
+            if(prefs.getString("last_notified_tag",null)!=tag){
+                val sent=UpdateNotifications.showAvailable(getApplication(),tag,release.optString("html_url"))
+                if(sent)prefs.edit().putString("last_notified_tag",tag).apply()
+            }
             return UpdateUiState(version=tag,notes=release.optString("body"),message="Versi $tag tersedia.")
         }finally{c.disconnect()}
     }
