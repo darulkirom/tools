@@ -64,6 +64,9 @@ class JsonSaveDocumentCodec(
         is SaveValue.Array -> JsonArray(items.map { it.toJsonElement() })
         is SaveValue.StringValue -> JsonPrimitive(value)
         is SaveValue.NumberValue -> {
+            if (!JSON_NUMBER.matches(raw)) {
+                throw SaveDocumentException("Nilai angka tidak valid: $raw")
+            }
             val primitive = json.parseToJsonElement(raw) as? JsonPrimitive
             if (primitive == null || primitive.isString || primitive.booleanOrNull != null) {
                 throw SaveDocumentException("Nilai angka tidak valid: $raw")
@@ -72,5 +75,9 @@ class JsonSaveDocumentCodec(
         }
         is SaveValue.BooleanValue -> JsonPrimitive(value)
         SaveValue.NullValue -> JsonNull
+    }
+
+    private companion object {
+        val JSON_NUMBER = Regex("""-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?""")
     }
 }
