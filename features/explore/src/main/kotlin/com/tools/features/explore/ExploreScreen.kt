@@ -37,6 +37,7 @@ import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.labelRes
 import com.tools.core.designsystem.toolPresentation
 import com.tools.core.designsystem.toolsContentInsets
+import com.tools.domain.model.ToolCategory
 
 @Composable
 fun ExploreRoute(
