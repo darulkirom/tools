@@ -78,6 +78,6 @@ class JsonSaveDocumentCodec(
     }
 
     private companion object {
-        val JSON_NUMBER = Regex("""-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?""")
+        val JSON_NUMBER = Regex("""-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?""")
     }
 }
