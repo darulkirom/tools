@@ -445,9 +445,9 @@ private fun FileDetailSheet(
             Button(onClick = onBackup, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_backup))
             }
-            if (!file.isDirectory && (file.name.endsWith(".json", ignoreCase = true) || file.mimeType == "application/json")) {
+            if (file.supportsSaveEditor()) {
                 OutlinedButton(onClick = onEditSave, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-                    Text("Buka Save Editor (JSON)")
+                    Text("Buka Save Editor")
                 }
             }
             OutlinedButton(onClick = onExport, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
@@ -468,3 +468,9 @@ private fun DetailLine(label: String, value: String) {
         Text(text = value, style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+internal fun FileMetadata.supportsSaveEditor(): Boolean =
+    !isDirectory &&
+        (name.endsWith(".json", ignoreCase = true) ||
+            name.endsWith(".dat", ignoreCase = true) ||
+            mimeType == "application/json")

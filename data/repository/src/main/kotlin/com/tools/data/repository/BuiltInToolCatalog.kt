@@ -16,7 +16,7 @@ object BuiltInToolCatalog {
         ToolInfo(
             id = SAVE_EDITOR,
             category = ToolCategory.EDITORS,
-            availability = ToolAvailability.COMING_SOON,
+            availability = ToolAvailability.AVAILABLE,
             plannedPhase = 3,
         ),
         ToolInfo(

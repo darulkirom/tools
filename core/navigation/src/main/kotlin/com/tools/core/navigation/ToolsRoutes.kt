@@ -16,6 +16,7 @@ object ToolsRoutes {
 
     /** Rute layar sebuah tool, atau null bila tool itu belum punya layar sendiri. */
     fun routeForTool(toolId: String): String? = when (toolId) {
+        "save_editor" -> FILE_TOOLS
         "file_tools" -> FILE_TOOLS
         else -> null
     }

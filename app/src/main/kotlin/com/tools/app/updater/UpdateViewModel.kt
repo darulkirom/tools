@@ -69,7 +69,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 mutable.value = withContext(Dispatchers.IO) { checkLatest() }
             } catch (error: Exception) {
-                mutable.value = mutable.value.copy(
+                mutable.value = saved().copy(
                     checking = false,
                     message = error.message ?: "Pemeriksaan gagal.",
                 )
