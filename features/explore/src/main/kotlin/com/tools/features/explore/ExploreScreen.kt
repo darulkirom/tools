@@ -29,7 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -117,16 +117,16 @@ private fun ExploreContent(
     onToggleFavorite: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val visibleTools = remember(state.tools, state.query, state.selectedCategory) {
+    val resources = LocalResources.current
+    val visibleTools = remember(resources, state.tools, state.query, state.selectedCategory) {
         val needle = state.query.trim()
         state.tools.filter { item ->
             val categoryMatches = state.selectedCategory == null ||
                 item.tool.category == state.selectedCategory
             val presentation = toolPresentation(item.tool.id)
             val textMatches = needle.isEmpty() ||
-                context.getString(presentation.name).contains(needle, ignoreCase = true) ||
-                context.getString(presentation.description).contains(needle, ignoreCase = true)
+                resources.getString(presentation.name).contains(needle, ignoreCase = true) ||
+                resources.getString(presentation.description).contains(needle, ignoreCase = true)
             categoryMatches && textMatches
         }
     }
