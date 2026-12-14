@@ -31,10 +31,10 @@ core/design-system      tema M3 Expressive, komponen bersama
 core/navigation         rute dan destinasi utama
 core/database           Room (favorit, recents, riwayat)
 core/file-access        akses file SAF dan Shizuku
-domain/model            model aplikasi umum
-domain/repository       kontrak repository
-domain/usecase          use case lintas fitur
-domain/save-editor      model dokumen dan operasi edit terstruktur
+ domain/model           model aplikasi umum
+ domain/repository      kontrak repository
+ domain/usecase          use case lintas fitur
+ domain/save-editor     model dokumen dan operasi edit terstruktur
 data/repository         implementasi repository dan DataStore
 data/save-editor        codec format dokumen
 features/*              UI fitur aplikasi
@@ -56,4 +56,4 @@ Konfigurasi signing: [docs/SIGNING.md](docs/SIGNING.md).
 
 ## Rilis
 
-Setiap push ke `main` yang lolos compile, unit test, lint, build, dan signing otomatis menerbitkan GitHub Release dengan versi patch berikutnya, APK, serta checksum SHA-256. Tag `v*` juga dapat digunakan untuk merilis versi tertentu.
+Setiap push ke `main` memicu satu workflow GitHub Actions. Jika compile, unit test, lint, build, dan signing berhasil, workflow otomatis membuat tag versi patch berikutnya serta GitHub Release berisi APK dan checksum SHA-256. Push tag tidak memicu build kedua.

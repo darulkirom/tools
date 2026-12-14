@@ -3,7 +3,6 @@ name: Android CI
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
 
 concurrency:
@@ -40,10 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF_NAME#v}"
-            TAG="$GITHUB_REF_NAME"
-          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             LATEST="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft,isPrerelease,createdAt --jq '[.[] | select(.isDraft == false and .isPrerelease == false)] | sort_by(.createdAt) | last | .tagName' 2>/dev/null || true)"
             LATEST="${LATEST:-v0.1.0}"
             BASE="${LATEST#v}"
@@ -122,10 +118,10 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release automatically
-        if: success() && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.event_name == 'push'))
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.ver.outputs.tag || github.ref_name }}
+          tag_name: ${{ steps.ver.outputs.tag }}
           name: Tools v${{ steps.ver.outputs.name }}
           target_commitish: ${{ github.sha }}
           files: dist/*
