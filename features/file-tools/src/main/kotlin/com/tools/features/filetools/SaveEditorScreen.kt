@@ -1,15 +1,16 @@
 package com.tools.features.filetools
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -24,15 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.tools.core.designsystem.components.ToolsFilterChip
 import com.tools.core.designsystem.components.ToolsLargeTopBar
 import com.tools.core.designsystem.components.ToolsSearchField
-import com.tools.core.designsystem.components.ToolsFilterChip
 import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 
 @Composable
@@ -45,7 +45,7 @@ fun SaveEditorRoute(
     var editing by remember { mutableStateOf<SaveEditorField?>(null) }
     var input by remember { mutableStateOf("") }
     var searchQuery by remember { mutableStateOf("") }
-    var selectedType by remember { mutableStateOf("Todos") }
+    var selectedType by remember { mutableStateOf("Semua") }
 
     val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
@@ -81,7 +81,7 @@ fun SaveEditorRoute(
                         field.label.contains(query, ignoreCase = true) ||
                         field.path.toString().contains(query, ignoreCase = true) ||
                         field.value.contains(query, ignoreCase = true)
-                    val matchesType = selectedType == "Todos" || field.type == selectedType
+                    val matchesType = selectedType == "Semua" || field.type == selectedType
                     matchesQuery && matchesType
                 }
             }
@@ -91,8 +91,11 @@ fun SaveEditorRoute(
                 placeholder = "Cari key, path, atau value…",
                 clearDescription = "Hapus pencarian",
             )
-            Row(\n                modifier = Modifier.horizontalScroll(rememberScrollState()),\n                horizontalArrangement = Arrangement.spacedBy(8.dp),\n            ) {
-                listOf("Todos", "Teks", "Angka", "Boolean", "Null").forEach { type ->
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf("Semua", "Teks", "Angka", "Boolean", "Null").forEach { type ->
                     ToolsFilterChip(
                         label = type,
                         selected = selectedType == type,
