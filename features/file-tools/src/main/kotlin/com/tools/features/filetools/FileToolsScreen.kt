@@ -64,6 +64,7 @@ import com.tools.core.designsystem.R as DesignR
 fun FileToolsRoute(
     onBack: () -> Unit,
     onOpenBackups: () -> Unit,
+    onOpenSaveEditor: (FileRef) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FileToolsViewModel = hiltViewModel(),
 ) {
@@ -102,6 +103,7 @@ fun FileToolsRoute(
         onOpenShizukuPath = viewModel::onOpenShizukuPath,
         onCloseSelected = viewModel::onCloseSelected,
         onBackup = viewModel::onBackupSelected,
+        onEditSave = { state.selected?.let { onOpenSaveEditor(it.ref) } },
         onExport = { state.selected?.let { exportFile.launch(it.name) } },
         onMessageShown = viewModel::onMessageShown,
     )
@@ -124,6 +126,7 @@ internal class FileToolsActions(
     val onOpenShizukuPath: () -> Unit,
     val onCloseSelected: () -> Unit,
     val onBackup: () -> Unit,
+    val onEditSave: () -> Unit,
     val onExport: () -> Unit,
     val onMessageShown: (Long) -> Unit,
 )
@@ -176,6 +179,7 @@ internal fun FileToolsScreen(
             busy = state.isBusy,
             onDismiss = actions.onCloseSelected,
             onBackup = actions.onBackup,
+            onEditSave = actions.onEditSave,
             onExport = actions.onExport,
         )
     }
@@ -396,6 +400,7 @@ private fun FileDetailSheet(
     busy: Boolean,
     onDismiss: () -> Unit,
     onBackup: () -> Unit,
+    onEditSave: () -> Unit,
     onExport: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -439,6 +444,11 @@ private fun FileDetailSheet(
             }
             Button(onClick = onBackup, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_backup))
+            }
+            if (!file.isDirectory && (file.name.endsWith(".json", ignoreCase = true) || file.mimeType == "application/json")) {
+                OutlinedButton(onClick = onEditSave, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+                    Text("Buka Save Editor (JSON)")
+                }
             }
             OutlinedButton(onClick = onExport, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_export))

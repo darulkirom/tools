@@ -15,6 +15,10 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
+import android.net.Uri
+import com.tools.domain.model.FileRef
+import com.tools.domain.model.AccessMethod
+import com.tools.features.filetools.SaveEditorRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -114,10 +118,22 @@ private fun ToolsNavHost(navController: NavHostController, startOnUpdates: Boole
             )
         }
         composable("updates") { UpdateScreen(onBack = { navController.popBackStack() }) }
+        composable(
+            route = "save_editor?method={method}&location={location}",
+            arguments = listOf(
+                navArgument("method") { type = NavType.StringType },
+                navArgument("location") { type = NavType.StringType },
+            ),
+        ) {
+            SaveEditorRoute(onBack = { navController.popBackStack() })
+        }
         composable(ToolsRoutes.FILE_TOOLS) {
             FileToolsRoute(
                 onBack = { navController.popBackStack() },
                 onOpenBackups = { navController.navigate(ToolsRoutes.FILE_BACKUPS) },
+                onOpenSaveEditor = { ref ->
+                    navController.navigate("save_editor?method=${ref.method.name}&location=${Uri.encode(ref.location)}")
+                },
             )
         }
         composable(ToolsRoutes.FILE_BACKUPS) {

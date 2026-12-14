@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 
 @Composable
 fun SaveEditorRoute(
@@ -39,14 +40,14 @@ fun SaveEditorRoute(
     var editing by remember { mutableStateOf<SaveEditorField?>(null) }
     var input by remember { mutableStateOf("") }
 
+    val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
         modifier = modifier,
         topBar = {
             ToolsLargeTopBar(
                 title = state.fileName.ifBlank { "Save Editor" },
+                scrollBehavior = scrollBehavior,
                 onBack = onBack,
-                actions = {},
-                scrollBehavior = null,
             )
         },
     ) { padding ->
