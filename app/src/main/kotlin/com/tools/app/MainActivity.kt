@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
                     themeMode = current.themeMode,
                     dynamicColor = current.dynamicColor,
                 ) {
-                    ToolsApp()
+                    ToolsApp(startOnUpdates = intent.getBooleanExtra("open_updates", false))
                 }
             }
         }

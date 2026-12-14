@@ -34,7 +34,7 @@ import com.tools.app.updater.UpdateScreen
 private const val RAIL_MIN_WIDTH_DP = 600
 
 @Composable
-fun ToolsApp(modifier: Modifier = Modifier) {
+fun ToolsApp(startOnUpdates: Boolean = false, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -71,12 +71,12 @@ fun ToolsApp(modifier: Modifier = Modifier) {
             }
         },
     ) {
-        ToolsNavHost(navController = navController)
+        ToolsNavHost(navController = navController, startOnUpdates = startOnUpdates)
     }
 }
 
 @Composable
-private fun ToolsNavHost(navController: NavHostController) {
+private fun ToolsNavHost(navController: NavHostController, startOnUpdates: Boolean) {
     val openToolDetail: (String) -> Unit = { toolId ->
         navController.navigate(ToolsRoutes.toolDetail(toolId))
     }
@@ -86,7 +86,7 @@ private fun ToolsNavHost(navController: NavHostController) {
 
     NavHost(
         navController = navController,
-        startDestination = ToolsRoutes.HOME,
+        startDestination = if (startOnUpdates) "updates" else ToolsRoutes.HOME,
     ) {
         composable(ToolsRoutes.HOME) {
             HomeRoute(onToolClick = openToolDetail)

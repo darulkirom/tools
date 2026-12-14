@@ -85,7 +85,7 @@ class UpdateViewModel(app:Application):AndroidViewModel(app){
         val sumUrl=prefs.getString("latest_checksum_url",null)?:error("Checksum rilis tidak tersedia.")
         check(apkUrl.startsWith("https://github.com/")||apkUrl.startsWith("https://objects.githubusercontent.com/")){"Host APK tidak diizinkan."}
         check(sumUrl.startsWith("https://github.com/")||sumUrl.startsWith("https://objects.githubusercontent.com/")){"Host checksum tidak diizinkan."}
-        val checksum=fetch(sumUrl,8192).trim().substringBefore(Regex("\\s")).lowercase()
+        val checksum=fetch(sumUrl,8192).trim().split(Regex("\\s+")).first().lowercase()
         check(checksum.matches(Regex("[a-f0-9]{64}"))){"Format checksum tidak valid."}
         val dir=File(getApplication<Application>().cacheDir,"updates").apply{mkdirs()}
         val file=File(dir,"Tools-update.apk")
@@ -106,7 +106,7 @@ class UpdateViewModel(app:Application):AndroidViewModel(app){
     }
     private fun fetch(url:String,limit:Int):String{
         val c=URL(url).openConnection() as HttpURLConnection
-        try{c.connectTimeout=15000;c.readTimeout=15000;check(c.responseCode in 200..299){"Gagal mengunduh checksum."};val b=c.inputStream.use{it.readNBytes(limit+1)};check(b.size<=limit){"Checksum terlalu besar."};return b.toString(Charsets.UTF_8)}finally{c.disconnect()}
+        try{c.connectTimeout=15000;c.readTimeout=15000;check(c.responseCode in 200..299){"Gagal mengunduh checksum."};val b=c.inputStream.use{input->val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(1024);var total=0;while(true){val n=input.read(buffer);if(n<0)break;total+=n;check(total<=limit){"Checksum terlalu besar."};out.write(buffer,0,n)};out.toByteArray()};return b.toString(Charsets.UTF_8)}finally{c.disconnect()}
     }
     @Suppress("DEPRECATION")
     private fun verifySigner(file:File){
