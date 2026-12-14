@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -22,11 +23,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -47,13 +46,22 @@ import com.tools.domain.model.ToolInfo
 /** Bentuk Material Expressive untuk sebuah tool. Dibuat sekali lalu diingat. */
 @Composable
 fun rememberToolShape(kind: ToolShapeKind): Shape = remember(kind) {
-    val polygon = when (kind) {
-        ToolShapeKind.COOKIE -> MaterialShapes.Cookie9Sided
-        ToolShapeKind.CLOVER -> MaterialShapes.Clover4Leaf
-        ToolShapeKind.SUNNY -> MaterialShapes.Sunny
-        ToolShapeKind.GEM -> MaterialShapes.Gem
+    when (kind) {
+        ToolShapeKind.COOKIE -> RoundedCornerShape(28.dp)
+        ToolShapeKind.CLOVER -> RoundedCornerShape(
+            topStart = 50,
+            topEnd = 18,
+            bottomEnd = 50,
+            bottomStart = 18,
+        )
+        ToolShapeKind.SUNNY -> CutCornerShape(28.dp)
+        ToolShapeKind.GEM -> RoundedCornerShape(
+            topStart = 8.dp,
+            topEnd = 28.dp,
+            bottomEnd = 8.dp,
+            bottomStart = 28.dp,
+        )
     }
-    polygon.toShape()
 }
 
 /**
