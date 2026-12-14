@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.PercentCornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -49,10 +50,10 @@ fun rememberToolShape(kind: ToolShapeKind): Shape = remember(kind) {
     when (kind) {
         ToolShapeKind.COOKIE -> RoundedCornerShape(28.dp)
         ToolShapeKind.CLOVER -> RoundedCornerShape(
-            topStart = 50,
-            topEnd = 18,
-            bottomEnd = 50,
-            bottomStart = 18,
+            topStart = PercentCornerSize(50),
+            topEnd = PercentCornerSize(18),
+            bottomEnd = PercentCornerSize(50),
+            bottomStart = PercentCornerSize(18),
         )
         ToolShapeKind.SUNNY -> CutCornerShape(28.dp)
         ToolShapeKind.GEM -> RoundedCornerShape(
