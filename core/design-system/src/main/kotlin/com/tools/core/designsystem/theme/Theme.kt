@@ -1,7 +1,9 @@
 package com.tools.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -17,10 +19,11 @@ fun ThemeMode.resolveDarkTheme(): Boolean = when (this) {
 }
 
 /**
- * Tema aplikasi. API MaterialExpressiveTheme bersifat internal di material3 stabil,
- * jadi gaya expressive dicapai lewat shapes dan typography kustom (Shape.kt, Type.kt).
+ * Tema aplikasi berbasis Material 3 Expressive: [MaterialExpressiveTheme] dengan motion scheme
+ * expressive (animasi pegas), shapes, dan typography milik aplikasi.
  * minSdk aplikasi adalah 31 sehingga dynamic color selalu tersedia.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ToolsTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -36,8 +39,9 @@ fun ToolsTheme(
         else -> LightColors
     }
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
         shapes = ToolsShapes,
         typography = ToolsTypography,
         content = content,

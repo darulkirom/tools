@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nav_home">Beranda</string>
-    <string name="nav_explore">Jelajahi</string>
-    <string name="nav_history">Riwayat</string>
-    <string name="nav_settings">Pengaturan</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
 </resources>
