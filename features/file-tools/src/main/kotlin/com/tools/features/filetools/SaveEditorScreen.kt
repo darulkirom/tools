@@ -163,7 +163,7 @@ fun SaveEditorRoute(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(visibleFields, key = { it.path }) { field ->
+                items(visibleFields, key = { it.path.toString() }) { field ->
                     ElevatedCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
