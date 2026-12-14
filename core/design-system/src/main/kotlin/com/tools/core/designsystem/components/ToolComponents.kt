@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.tools.core.designsystem.components
 
@@ -15,13 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.foundation.shape.PercentCornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,10 +48,10 @@ fun rememberToolShape(kind: ToolShapeKind): Shape = remember(kind) {
     when (kind) {
         ToolShapeKind.COOKIE -> RoundedCornerShape(28.dp)
         ToolShapeKind.CLOVER -> RoundedCornerShape(
-            topStart = PercentCornerSize(50),
-            topEnd = PercentCornerSize(18),
-            bottomEnd = PercentCornerSize(50),
-            bottomStart = PercentCornerSize(18),
+            topStart = 50,
+            topEnd = 18,
+            bottomEnd = 50,
+            bottomStart = 18,
         )
         ToolShapeKind.SUNNY -> CutCornerShape(28.dp)
         ToolShapeKind.GEM -> RoundedCornerShape(
