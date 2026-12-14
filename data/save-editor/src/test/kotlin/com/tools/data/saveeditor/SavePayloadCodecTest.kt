@@ -4,6 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
+import com.tools.domain.saveeditor.SaveDocument
+import com.tools.domain.saveeditor.SaveFormat
+import com.tools.domain.saveeditor.SaveValue
 import java.util.zip.GZIPOutputStream
 
 class SavePayloadCodecTest {
