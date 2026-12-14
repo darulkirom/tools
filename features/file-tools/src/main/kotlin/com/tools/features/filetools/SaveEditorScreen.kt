@@ -62,9 +62,9 @@ fun SaveEditorRoute(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("JSON · Edit terstruktur", style = MaterialTheme.typography.titleMedium)
+            Text(state.formatLabel.ifBlank { "Save Editor" } + " · Edit terstruktur", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Batas file 2 MiB. Setiap penyimpanan membuat backup terlebih dahulu dan memverifikasi hasil tulis.",
+                "JSON biasa dan GZIP+JSON didukung, termasuk file berekstensi .dat. Batas file 2 MiB (hasil dekompresi 8 MiB). Format biner lain perlu parser khusus.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -72,7 +72,7 @@ fun SaveEditorRoute(
             state.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
             if (state.loading || state.saving) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (!state.loading && state.fields.isEmpty() && state.error == null) {
-                Text("Dokumen JSON kosong atau tidak memiliki nilai yang dapat ditampilkan.")
+                Text("Dokumen tidak memiliki nilai yang dapat ditampilkan.")
             }
             val visibleFields = remember(state.fields, searchQuery, selectedType) {
                 val query = searchQuery.trim()

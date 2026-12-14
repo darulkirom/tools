@@ -3,7 +3,7 @@ package com.tools.features.filetools
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.tools.data.saveeditor.JsonSaveDocumentCodec
+import com.tools.data.saveeditor.SavePayloadCodec
 import com.tools.domain.model.AccessMethod
 import com.tools.domain.model.BackupKind
 import com.tools.domain.model.FileRef
@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.nio.charset.StandardCharsets
 import javax.inject.Inject
 
 data class SaveEditorField(
@@ -34,6 +33,7 @@ data class SaveEditorField(
 
 data class SaveEditorUiState(
     val fileName: String = "",
+    val formatLabel: String = "",
     val fields: List<SaveEditorField> = emptyList(),
     val loading: Boolean = true,
     val saving: Boolean = false,
@@ -48,13 +48,14 @@ class SaveEditorViewModel @Inject constructor(
     private val createBackup: CreateBackupUseCase,
     private val restoreBackup: RestoreBackupUseCase,
 ) : ViewModel() {
-    private val codec = JsonSaveDocumentCodec()
+    private val payloadCodec = SavePayloadCodec()
     private val ref = FileRef(
         method = AccessMethod.valueOf(checkNotNull(savedState["method"])),
         location = checkNotNull(savedState["location"]),
     )
     private val state = MutableStateFlow(SaveEditorUiState())
     val uiState: StateFlow<SaveEditorUiState> = state.asStateFlow()
+    private var openedPayload: SavePayloadCodec.Opened? = null
     private var document: SaveDocument? = null
 
     init { load() }
@@ -84,13 +85,14 @@ class SaveEditorViewModel @Inject constructor(
 
     fun save() {
         val current = document ?: return
+        val payload = openedPayload ?: return
         if (state.value.saving) return
         viewModelScope.launch {
             state.update { it.copy(saving = true, error = null, message = null) }
             var backupId: String? = null
             try {
                 backupId = createBackup(ref, BackupKind.MANUAL).id
-                val bytes = codec.serialize(current).toByteArray(StandardCharsets.UTF_8)
+                val bytes = payloadCodec.serialize(payload.copy(document = current))
                 files.writeBytes(ref, bytes)
                 val written = files.readBytes(ref, MAX_FILE_BYTES)
                 if (!written.contentEquals(bytes)) {
@@ -124,14 +126,20 @@ class SaveEditorViewModel @Inject constructor(
                     throw IllegalArgumentException("File lebih besar dari batas editor 2 MiB.")
                 }
                 val bytes = files.readBytes(ref, MAX_FILE_BYTES)
-                val parsed = codec.parse(bytes.toString(StandardCharsets.UTF_8))
-                document = parsed
+                val opened = payloadCodec.parse(bytes, metadata.name)
+                openedPayload = opened
+                document = opened.document
                 state.update {
-                    it.copy(fileName = metadata.name, fields = flatten(parsed.root), loading = false)
+                    it.copy(
+                        fileName = metadata.name,
+                        formatLabel = opened.displayFormat,
+                        fields = flatten(opened.document.root),
+                        loading = false,
+                    )
                 }
             } catch (error: Exception) {
                 state.update {
-                    it.copy(loading = false, error = error.message ?: "File gagal dibuka sebagai JSON.")
+                    it.copy(loading = false, error = error.message ?: "File tidak dapat dibuka oleh parser yang tersedia.")
                 }
             }
         }
