@@ -28,8 +28,12 @@ internal fun flattenSaveFields(root: SaveValue): List<SaveEditorField> {
                     result += SaveEditorField(path, label, section, "${value.entries.size} properti", "Objek", false)
                 }
                 value.entries.forEach { (key, child) ->
-                    val childSection = if (path.segments.isEmpty()) key else section
-                    val childLabel = if (label == "root") key else "$label.$key"
+                    val childSection = if (path.segments.isEmpty()) {
+                        if (child is SaveValue.Object || child is SaveValue.Array) key else "Umum"
+                    } else {
+                        section
+                    }
+                    val childLabel = if (label == "root" || label == section) key else "$label.$key"
                     visit(
                         child,
                         SavePath(path.segments + SavePathSegment.Key(key)),
