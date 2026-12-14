@@ -27,11 +27,11 @@ object UpdateNotifications {
         }
     }
 
-    fun showAvailable(context: Context, version: String, releaseUrl: String) {
+    fun showAvailable(context: Context, version: String, releaseUrl: String): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
-        ) return
+        ) return false
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_updates", true)
@@ -54,8 +54,9 @@ object UpdateNotifications {
             .build()
         try {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+            return true
         } catch (_: SecurityException) {
-            // Izin dapat dicabut sewaktu-waktu.
+            return false
         }
     }
 }

@@ -44,8 +44,10 @@ class ReleaseUpdateWorker(
             if (!isNewer(version, BuildConfig.VERSION_NAME)) return@withContext Result.success()
             val prefs = applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             if (prefs.getString(LAST_NOTIFIED_TAG, null) != version) {
-                UpdateNotifications.showAvailable(applicationContext, version, release.optString("html_url"))
-                prefs.edit()
+                val notified = UpdateNotifications.showAvailable(
+                    applicationContext, version, release.optString("html_url"),
+                )
+                if (notified) prefs.edit()
                     .putString(LAST_NOTIFIED_TAG, version)
                     .putString("latest_tag", version)
                     .putString("latest_apk_url", apk.optString("browser_download_url"))
