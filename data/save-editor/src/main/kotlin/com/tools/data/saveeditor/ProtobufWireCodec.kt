@@ -24,7 +24,7 @@ data class ProtobufWireField(
                 decoded.none { it.isISOControl() && it !in "\\r\\n\\t" }
             ) "text: $decoded" else "bytes: " + payload.joinToString("") { "%02X".format(it) }
         }
-        5 -> "fixed32: " + encodedValue.toHex()
+        5 -> "fixed32: " + encodedValue.joinToString("") { "%02X".format(it) }
         else -> "unknown"
     }
 }
