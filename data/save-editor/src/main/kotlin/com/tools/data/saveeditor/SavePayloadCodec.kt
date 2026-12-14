@@ -10,12 +10,8 @@ import java.util.zip.GZIPOutputStream
 /**
  * Opens structured save payloads independently of their filename extension.
  *
- * Supported today:
- * - Plain UTF-8 JSON, including JSON files named .dat.
- * - GZIP-compressed UTF-8 JSON, including compressed .dat files.
- *
- * Other binary formats are rejected without modifying the original bytes. A .dat suffix
- * is not a format specification; format-specific adapters must be added when identified.
+ * Supports JSON and a safe, schema-free NRBF subset for BinaryFormatter saves.
+ * NRBF support never loads game assemblies or executes serialized types.
  */
 class SavePayloadCodec(
     private val jsonCodec: JsonSaveDocumentCodec = JsonSaveDocumentCodec(),
