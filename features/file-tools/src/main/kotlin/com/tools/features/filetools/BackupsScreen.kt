@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +28,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,12 +40,19 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.EmptyState
+import com.tools.core.designsystem.components.LoadingState
+import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
+import com.tools.core.designsystem.components.StatusPill
+import com.tools.core.designsystem.components.PillTone
+import com.tools.core.designsystem.toolsContentInsets
 import com.tools.domain.model.AccessMethod
 import com.tools.domain.model.BackupIntegrity
 import com.tools.domain.model.BackupKind
 import com.tools.domain.model.BackupRecord
 import com.tools.domain.model.FileRef
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.tools.core.designsystem.R as DesignR
 
 @Composable
@@ -103,32 +108,21 @@ internal fun BackupsScreen(
         }
     }
 
+    val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.backups_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(DesignR.string.cd_navigate_back),
-                        )
-                    }
-                },
+            ToolsLargeTopBar(
+                title = stringResource(R.string.backups_title),
+                onBack = onBack,
+                scrollBehavior = scrollBehavior,
             )
         },
+        contentWindowInsets = toolsContentInsets,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         when {
-            !state.isLoaded -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            !state.isLoaded -> LoadingState(modifier = Modifier.padding(padding))
 
             state.backups.isEmpty() -> EmptyState(
                 icon = Icons.Filled.Info,
@@ -214,7 +208,10 @@ private fun BackupCard(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(text = record.originalName, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = record.originalName,
+                style = MaterialTheme.typography.titleLarge,
+            )
             Text(
                 text = stringResource(
                     R.string.backup_details,
@@ -236,20 +233,35 @@ private fun BackupCard(
                     BackupIntegrity.CORRUPTED -> R.string.integrity_corrupted to MaterialTheme.colorScheme.error
                     BackupIntegrity.MISSING -> R.string.integrity_missing to MaterialTheme.colorScheme.error
                 }
-                Text(
+                StatusPill(
                     text = stringResource(label),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = color,
+                    tone = if (integrity == BackupIntegrity.VALID) PillTone.POSITIVE else PillTone.ATTENTION,
                 )
             }
             if (busy) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onVerify, enabled = !busy) { Text(stringResource(R.string.action_verify)) }
-                TextButton(onClick = onRestore, enabled = !busy) { Text(stringResource(R.string.action_restore)) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                androidx.compose.material3.Button(
+                    onClick = onRestore,
+                    enabled = !busy && integrity != BackupIntegrity.CORRUPTED && integrity != BackupIntegrity.MISSING,
+                    modifier = Modifier.weight(1f),
+                    shape = MaterialTheme.shapes.extraLarge,
+                ) {
+                    Text(stringResource(R.string.action_restore))
+                }
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onVerify,
+                    enabled = !busy,
+                    shape = MaterialTheme.shapes.extraLarge,
+                ) {
+                    Text(stringResource(R.string.action_verify))
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onExport, enabled = !busy) { Text(stringResource(R.string.action_export)) }
                 TextButton(onClick = onDelete, enabled = !busy) { Text(stringResource(R.string.action_delete)) }
             }

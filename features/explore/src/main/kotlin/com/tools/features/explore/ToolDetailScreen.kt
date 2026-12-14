@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -27,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,6 +37,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.AvailabilityBadge
 import com.tools.core.designsystem.components.EmptyState
 import com.tools.core.designsystem.components.ToolIcon
+import com.tools.core.designsystem.components.LoadingState
+import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.labelRes
 import com.tools.core.designsystem.toolPresentation
 import com.tools.core.designsystem.toolsContentInsets
@@ -72,32 +73,20 @@ internal fun ToolDetailScreen(
     onOpenTool: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scrollBehavior = rememberToolsTopBarScroll()
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(DesignR.string.cd_navigate_back),
-                        )
-                    }
-                },
+            ToolsLargeTopBar(
+                title = stringResource(R.string.detail_open_action),
+                onBack = onBack,
+                scrollBehavior = scrollBehavior,
             )
         },
         contentWindowInsets = toolsContentInsets,
     ) { padding ->
         when (state) {
-            ToolDetailUiState.Loading -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
+            ToolDetailUiState.Loading -> LoadingState(modifier = Modifier.padding(padding))
 
             ToolDetailUiState.NotFound -> EmptyState(
                 icon = Icons.Filled.Info,
@@ -185,12 +174,20 @@ private fun ToolDetailContent(
         }
 
         if (canOpen) {
-            Button(onClick = { onOpenTool(tool.id) }, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { onOpenTool(tool.id) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+            ) {
                 Text(text = stringResource(R.string.detail_open_action))
             }
         }
 
-        FilledTonalButton(onClick = { onToggleFavorite(!state.item.isFavorite) }) {
+        FilledTonalButton(
+            onClick = { onToggleFavorite(!state.item.isFavorite) },
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+        ) {
             Icon(
                 imageVector = if (state.item.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                 contentDescription = null,

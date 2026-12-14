@@ -2,6 +2,14 @@ package com.tools.features.history
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -107,7 +115,7 @@ internal fun HistoryScreen(
                     contentPadding = PaddingValues(bottom = 24.dp),
                 ) {
                     items(state.entries, key = { it.id }) { entry ->
-                        HistoryRow(entry)
+                        HistoryRow(entry, modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp))
                     }
                 }
             }
@@ -139,7 +147,7 @@ internal fun HistoryScreen(
 }
 
 @Composable
-private fun HistoryRow(entry: HistoryEntry) {
+private fun HistoryRow(entry: HistoryEntry, modifier: Modifier = Modifier) {
     val presentation = toolPresentation(entry.toolId)
     val toolName = stringResource(presentation.name)
     val headline = when (entry.type) {
@@ -152,17 +160,40 @@ private fun HistoryRow(entry: HistoryEntry) {
         DateUtils.MINUTE_IN_MILLIS,
     ).toString()
 
-    ListItem(
-        headlineContent = { Text(headline) },
-        supportingContent = { Text(timeLabel) },
-        leadingContent = {
-            Icon(
-                imageVector = when (entry.type) {
-                    HistoryType.TOOL_VIEWED -> presentation.icon
-                    HistoryType.FAVORITE_ADDED -> Icons.Filled.Favorite
-                },
-                contentDescription = null,
-            )
-        },
-    )
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                modifier = Modifier.size(44.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = when (entry.type) {
+                            HistoryType.TOOL_VIEWED -> presentation.icon
+                            HistoryType.FAVORITE_ADDED -> Icons.Filled.Favorite
+                        },
+                        contentDescription = null,
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(headline, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    timeLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
