@@ -48,10 +48,10 @@ fun rememberToolShape(kind: ToolShapeKind): Shape = remember(kind) {
     when (kind) {
         ToolShapeKind.COOKIE -> RoundedCornerShape(28.dp)
         ToolShapeKind.CLOVER -> RoundedCornerShape(
-            topStart = 50,
-            topEnd = 18,
-            bottomEnd = 50,
-            bottomStart = 18,
+            topStart = 50f,
+            topEnd = 18f,
+            bottomEnd = 50f,
+            bottomStart = 18f,
         )
         ToolShapeKind.SUNNY -> CutCornerShape(28.dp)
         ToolShapeKind.GEM -> RoundedCornerShape(
