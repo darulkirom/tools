@@ -4,8 +4,8 @@ import java.nio.charset.Charset
 import java.nio.charset.StandardCharsets
 
 /**
- * Conservative content-based detection. A detected format is not proof that a decoder exists:
- * ambiguous binary formats are reported as candidates and must not be rewritten automatically.
+ * Conservative content-based detection. Detection does not imply that a matching decoder exists.
+ * Ambiguous binary formats remain candidates and must never be rewritten without a verified codec.
  */
 enum class DetectedSaveFormat {
     JSON, XML, SQLITE, ZIP, GZIP, INI, YAML, UNITY_BINARY_FORMATTER,
@@ -27,15 +27,9 @@ object SaveFormatDetector {
         if (bytes.isEmpty()) {
             return SaveFormatDetection(DetectedSaveFormat.UNKNOWN_BINARY, DetectionConfidence.LOW, "File kosong.")
         }
-        if (bytes.startsWith(SQLITE_HEADER)) {
-            return result(DetectedSaveFormat.SQLITE, DetectionConfidence.HIGH, "Signature SQLite 3 ditemukan.")
-        }
-        if (bytes.startsWith(ZIP_HEADER)) {
-            return result(DetectedSaveFormat.ZIP, DetectionConfidence.HIGH, "Signature ZIP ditemukan.")
-        }
-        if (bytes.startsWith(GZIP_HEADER)) {
-            return result(DetectedSaveFormat.GZIP, DetectionConfidence.HIGH, "Signature GZIP ditemukan.")
-        }
+        if (bytes.startsWith(SQLITE_HEADER)) return result(DetectedSaveFormat.SQLITE, DetectionConfidence.HIGH, "Signature SQLite 3 ditemukan.")
+        if (bytes.startsWith(ZIP_HEADER)) return result(DetectedSaveFormat.ZIP, DetectionConfidence.HIGH, "Signature ZIP ditemukan.")
+        if (bytes.startsWith(GZIP_HEADER)) return result(DetectedSaveFormat.GZIP, DetectionConfidence.HIGH, "Signature GZIP ditemukan.")
         if (bytes.startsWith(UNITY_BINARY_FORMATTER_HEADER)) {
             return SaveFormatDetection(
                 DetectedSaveFormat.UNITY_BINARY_FORMATTER,
@@ -45,27 +39,20 @@ object SaveFormatDetector {
             )
         }
 
-        val text = bytes.decodeTextOrNull() ?: return detectAmbiguousBinary(bytes, fileName)
+        val text = bytes.decodeTextOrNull() ?: return detectAmbiguousBinary(fileName)
         val trimmed = text.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
-        if (trimmed.isEmpty()) {
-            return result(DetectedSaveFormat.UNKNOWN_TEXT, DetectionConfidence.LOW, "Tidak ada konten teks.")
-        }
-        if (looksLikeJson(trimmed)) {
-            return result(DetectedSaveFormat.JSON, DetectionConfidence.HIGH, "Struktur awal sesuai sintaks JSON.")
-        }
+        if (trimmed.isEmpty()) return result(DetectedSaveFormat.UNKNOWN_TEXT, DetectionConfidence.LOW, "Tidak ada konten teks.")
+        if (looksLikeJson(trimmed)) return result(DetectedSaveFormat.JSON, DetectionConfidence.HIGH, "Struktur awal sesuai sintaks JSON.")
         if (trimmed.startsWith("<?xml", ignoreCase = true) || XML_ROOT.containsMatchIn(trimmed)) {
             return result(DetectedSaveFormat.XML, DetectionConfidence.HIGH, "Deklarasi atau elemen XML ditemukan.")
         }
-        if (looksLikeYaml(trimmed)) {
-            return SaveFormatDetection(DetectedSaveFormat.YAML, DetectionConfidence.MEDIUM, "Pola key/value atau document marker YAML ditemukan.")
-        }
-        if (looksLikeIni(trimmed)) {
-            return result(DetectedSaveFormat.INI, DetectionConfidence.MEDIUM, "Section dan pasangan key=value INI ditemukan.")
-        }
+        // INI sections/key-value take priority over YAML's broad key:value heuristic.
+        if (looksLikeIni(trimmed)) return result(DetectedSaveFormat.INI, DetectionConfidence.MEDIUM, "Section dan pasangan key=value INI ditemukan.")
+        if (looksLikeYaml(trimmed)) return result(DetectedSaveFormat.YAML, DetectionConfidence.MEDIUM, "Pola key/value atau document marker YAML ditemukan.")
         return result(DetectedSaveFormat.UNKNOWN_TEXT, DetectionConfidence.LOW, "Konten teks dikenali, tetapi formatnya belum teridentifikasi.")
     }
 
-    private fun detectAmbiguousBinary(bytes: ByteArray, fileName: String): SaveFormatDetection {
+    private fun detectAmbiguousBinary(fileName: String): SaveFormatDetection {
         val ext = fileName.substringAfterLast('.', "").lowercase()
         val candidate = when (ext) {
             "msgpack", "mpk" -> DetectedSaveFormat.MESSAGE_PACK_CANDIDATE
@@ -83,8 +70,8 @@ object SaveFormatDetector {
     }
 
     private fun looksLikeJson(value: String): Boolean =
-        value.startsWith("{") || value.startsWith("[") ||
-            value == "null" || value == "true" || value == "false" ||
+        value.startsWith("{") || value.startsWith("[") || value == "null" ||
+            value == "true" || value == "false" ||
             value.firstOrNull()?.let { it == '"' || it == '-' || it.isDigit() } == true
 
     private fun looksLikeYaml(value: String): Boolean =
@@ -101,6 +88,7 @@ object SaveFormatDetector {
     private fun ByteArray.decodeTextOrNull(): String? {
         if (any { byte -> byte == 0.toByte() }) return null
         val decoded = toString(StandardCharsets.UTF_8)
+        if (decoded.any { char -> char.isISOControl() && char !in "\\r\\n\\t" }) return null
         val replacementCount = decoded.count { it == '\uFFFD' }
         if (replacementCount > maxOf(1, decoded.length / 50)) return null
         return decoded
