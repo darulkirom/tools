@@ -56,7 +56,13 @@ class MainActivity : ComponentActivity() {
                     themeMode = current.themeMode,
                     dynamicColor = current.dynamicColor,
                 ) {
-                    ToolsApp(startOnUpdates = intent.getBooleanExtra("open_updates", false))
+                    ToolsApp(
+                        startOnUpdates = intent.getBooleanExtra("open_updates", false),
+                        installDownloadedUpdate = intent.getBooleanExtra(
+                            "install_downloaded_update",
+                            false,
+                        ),
+                    )
                 }
             }
         }

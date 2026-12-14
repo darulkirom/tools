@@ -36,16 +36,38 @@ class ReleaseUpdateWorker(
                 return@withContext Result.success()
             }
             val version = release.optString("tag_name").removePrefix("v")
-            val apk = release.optJSONArray("assets")?.let { assets ->
-                (0 until assets.length()).map { assets.getJSONObject(it) }
-                    .firstOrNull { it.optString("name").matches(Regex("""Tools-.+\.apk""")) }
-            } ?: return@withContext Result.success()
-
             if (!isNewer(version, BuildConfig.VERSION_NAME)) return@withContext Result.success()
+
+            val assets = release.optJSONArray("assets") ?: return@withContext Result.success()
+            val releaseAssets = (0 until assets.length()).map { assets.getJSONObject(it) }
+            val apk = releaseAssets.firstOrNull {
+                it.optString("name").matches(Regex("""Tools-.+\.apk"""))
+            } ?: return@withContext Result.success()
+            val checksum = releaseAssets.firstOrNull {
+                it.optString("name").endsWith(".apk.sha256")
+            } ?: return@withContext Result.success()
+            val apkUrl = apk.optString("browser_download_url")
+            val checksumUrl = checksum.optString("browser_download_url")
             val prefs = applicationContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            val assets = release.optJSONArray("assets")
-            val checksumUrl = assets?.let { list -> (0 until list.length()).map { list.getJSONObject(it) }.firstOrNull { it.optString("name").endsWith(".apk.sha256") }?.optString("browser_download_url") }
-            prefs.edit().putString("latest_tag", version).putString("latest_apk_url", apk.optString("browser_download_url")).putString("latest_checksum_url", checksumUrl).putString("latest_release_url", release.optString("html_url")).putString("latest_release_body", release.optString("body")).putLong("last_checked_at", System.currentTimeMillis()).apply()
+            prefs.edit()
+                .putString("latest_tag", version)
+                .putString("latest_apk_url", apkUrl)
+                .putString("latest_checksum_url", checksumUrl)
+                .putString("latest_release_url", release.optString("html_url"))
+                .putString("latest_release_body", release.optString("body"))
+                .apply()
+
+            val downloadedApk = UpdateApkDownloader.downloadAndVerify(
+                applicationContext,
+                version,
+                apkUrl,
+                checksumUrl,
+            )
+            prefs.edit()
+                .putString(DOWNLOADED_TAG, version)
+                .putString(DOWNLOADED_APK_PATH, downloadedApk.absolutePath)
+                .putLong("last_checked_at", System.currentTimeMillis())
+                .apply()
             if (prefs.getString(LAST_NOTIFIED_TAG, null) != version) {
                 val notified = UpdateNotifications.showAvailable(
                     applicationContext, version, release.optString("html_url"),
@@ -74,5 +96,7 @@ class ReleaseUpdateWorker(
         const val RELEASES_API = "https://api.github.com/repos/darulkirom/tools/releases/latest"
         const val PREFERENCES = "release_updates"
         const val LAST_NOTIFIED_TAG = "last_notified_tag"
+        const val DOWNLOADED_TAG = "downloaded_tag"
+        const val DOWNLOADED_APK_PATH = "downloaded_apk_path"
     }
 }

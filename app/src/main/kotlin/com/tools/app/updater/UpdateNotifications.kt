@@ -35,6 +35,7 @@ object UpdateNotifications {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_updates", true)
+            putExtra("install_downloaded_update", true)
             putExtra("release_url", releaseUrl)
         }
         val pendingIntent = PendingIntent.getActivity(
@@ -43,11 +44,13 @@ object UpdateNotifications {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Pembaruan Tools tersedia")
-            .setContentText("Versi $version sudah tersedia. Ketuk untuk membuka aplikasi.")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(
-                "Tools versi $version sudah tersedia. Buka aplikasi untuk melihat detail pembaruan.",
-            ))
+            .setContentTitle("Pembaruan Tools siap dipasang")
+            .setContentText("Versi $version sudah diunduh. Ketuk untuk memasang.")
+            .setStyle(
+                NotificationCompat.BigTextStyle().bigText(
+                    "Tools versi $version sudah diunduh dan diverifikasi. Ketuk untuk membuka pemasang Android.",
+                ),
+            )
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

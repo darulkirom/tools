@@ -13,8 +13,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UpdateScreen(onBack:()->Unit,model:UpdateViewModel=viewModel()){
+fun UpdateScreen(
+    onBack: () -> Unit,
+    installDownloadedOnOpen: Boolean = false,
+    model: UpdateViewModel = viewModel(),
+) {
     val s by model.state.collectAsState()
+    LaunchedEffect(installDownloadedOnOpen, s.downloaded) {
+        if (installDownloadedOnOpen && s.downloaded) model.installDownloaded()
+    }
     Scaffold(topBar={TopAppBar(title={Text("Pembaruan aplikasi")},navigationIcon={IconButton(onClick=onBack){Icon(Icons.AutoMirrored.Filled.ArrowBack,"Kembali")}})}){pad->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)){
             Surface(Modifier.fillMaxWidth(),shape=MaterialTheme.shapes.extraLarge,color=MaterialTheme.colorScheme.surfaceContainerLow){
@@ -29,7 +36,7 @@ fun UpdateScreen(onBack:()->Unit,model:UpdateViewModel=viewModel()){
             Button(onClick=model::check,enabled=!s.checking&&!s.downloading,modifier=Modifier.fillMaxWidth()){Text(if(s.checking)"Memeriksa…" else "Periksa pembaruan")}
             if(s.version!=null){
                 if(s.notes.isNotBlank()){Text("Catatan rilis",style=MaterialTheme.typography.titleMedium);Text(s.notes)}
-                Button(onClick=model::download,enabled=!s.downloading&&!s.checking,modifier=Modifier.fillMaxWidth()){Text(if(s.downloading)"Mengunduh…" else "Unduh dan pasang")}
+                Button(onClick=model::download,enabled=!s.downloading&&!s.checking,modifier=Modifier.fillMaxWidth()){Text(when{ s.downloading -> "Mengunduh…"; s.downloaded -> "Pasang pembaruan"; else -> "Unduh dan pasang" })}
             }
             OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth()){Text("Tutup")}
         }
