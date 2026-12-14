@@ -119,8 +119,9 @@ private fun HomeContent(
                     items(state.favorites, key = { "fav_${it.tool.id}" }) { item ->
                         ToolTile(
                             tool = item.tool,
+                            isFavorite = item.isFavorite,
                             onClick = { onToolClick(item.tool.id) },
-                            modifier = Modifier,
+                            onFavoriteClick = { onToggleFavorite(item.tool.id, !item.isFavorite) },
                         )
                     }
                 }

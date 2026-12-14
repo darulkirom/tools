@@ -268,7 +268,9 @@ fun ToolListItem(
 @Composable
 fun ToolTile(
     tool: ToolInfo,
+    isFavorite: Boolean,
     onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val presentation = toolPresentation(tool.id)
@@ -282,7 +284,14 @@ fun ToolTile(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ToolIcon(presentation = presentation, size = 56.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                ToolIcon(presentation = presentation, size = 56.dp)
+                FavoriteButton(isFavorite = isFavorite, onClick = onFavoriteClick)
+            }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = stringResource(presentation.name),
