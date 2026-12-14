@@ -2,6 +2,10 @@ package com.tools.data.saveeditor
 
 import com.tools.domain.saveeditor.SaveDocument
 import com.tools.domain.saveeditor.SaveDocumentException
+import com.tools.domain.saveeditor.SaveFormat
+import com.tools.domain.saveeditor.SavePath
+import com.tools.domain.saveeditor.SavePathSegment
+import com.tools.domain.saveeditor.SaveValue
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPInputStream
@@ -22,12 +26,20 @@ class SavePayloadCodec(
         val displayFormat: String,
         val gzipWrapped: Boolean,
         val nrbfParsed: UnityNrbfCodec.Parsed? = null,
+        val containerHeader: ByteArray = byteArrayOf(),
+        val embeddedJsonPaths: Set<SavePath> = emptySet(),
+        val utf8Bom: Boolean = false,
     )
 
     fun parse(bytes: ByteArray, fileName: String): Opened {
         if (bytes.isEmpty()) throw SaveDocumentException("File kosong.")
-        val gzip = bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()
-        val payload = if (gzip) expandGzip(bytes) else bytes
+        val containerHeader = if (
+            bytes.startsWith(OSS2_HEADER) &&
+            bytes.hasGzipSignature(OSS2_HEADER.size)
+        ) OSS2_HEADER else byteArrayOf()
+        val gzipOffset = containerHeader.size
+        val gzip = bytes.hasGzipSignature(gzipOffset)
+        val payload = if (gzip) expandGzip(bytes, gzipOffset) else bytes
         val detection = SaveFormatDetector.detect(payload, fileName)
         if (detection.format == DetectedSaveFormat.UNITY_BINARY_FORMATTER) {
             val parsed = UnityNrbfCodec.parse(payload)
@@ -41,9 +53,14 @@ class SavePayloadCodec(
             }
             return Opened(
                 SaveDocument(com.tools.domain.saveeditor.SaveFormat.UNITY_NRBF, root),
-                if (gzip) "GZIP + Unity BinaryFormatter" else "Unity BinaryFormatter (.dat)",
+                when {
+                    containerHeader.isNotEmpty() -> "OSS2 + GZIP + Unity BinaryFormatter"
+                    gzip -> "GZIP + Unity BinaryFormatter"
+                    else -> "Unity BinaryFormatter (.dat)"
+                },
                 gzip,
                 parsed,
+                containerHeader,
             )
         }
         if (detection.format != DetectedSaveFormat.JSON) {
@@ -66,21 +83,46 @@ class SavePayloadCodec(
             }
             throw SaveDocumentException(detail)
         }
-        val source = payload.toString(Charsets.UTF_8)
-        val document = jsonCodec.parse(source)
-        val formatLabel = if (gzip) "GZIP + JSON" else if (fileName.substringAfterLast('.', "").equals("dat", true)) {
-            "DAT (JSON)"
-        } else "JSON"
-        return Opened(document, formatLabel, gzip)
+        val utf8Bom = payload.startsWith(UTF8_BOM)
+        val source = payload.toString(Charsets.UTF_8).removePrefix("\uFEFF")
+        val parsedDocument = jsonCodec.parse(source)
+        val embeddedJsonPaths = mutableSetOf<SavePath>()
+        val root = if (containerHeader.isNotEmpty()) {
+            parsedDocument.root.expandEmbeddedJson(SavePath.Root, embeddedJsonPaths)
+        } else parsedDocument.root
+        val document = parsedDocument.copy(root = root)
+        val formatLabel = when {
+            containerHeader.isNotEmpty() -> "OSS2 + GZIP + JSON"
+            gzip -> "GZIP + JSON"
+            fileName.substringAfterLast('.', "").equals("dat", true) -> "DAT (JSON)"
+            else -> "JSON"
+        }
+        return Opened(
+            document,
+            formatLabel,
+            gzip,
+            containerHeader = containerHeader,
+            embeddedJsonPaths = embeddedJsonPaths,
+            utf8Bom = utf8Bom,
+        )
     }
 
     fun serialize(opened: Opened): ByteArray {
-        val raw = opened.nrbfParsed?.let { UnityNrbfCodec.serialize(it, opened.document.root) }
-            ?: jsonCodec.serialize(opened.document).toByteArray(Charsets.UTF_8)
+        val raw = opened.nrbfParsed?.let { UnityNrbfCodec.serialize(it, opened.document.root) } ?: run {
+            val root = opened.document.root.collapseEmbeddedJson(SavePath.Root, opened.embeddedJsonPaths)
+            val json = jsonCodec.serialize(opened.document.copy(root = root)).toByteArray(Charsets.UTF_8)
+            if (opened.utf8Bom) UTF8_BOM + json else json
+        }
         return if (!opened.gzipWrapped) raw else {
             val output = ByteArrayOutputStream()
             GZIPOutputStream(output).use { it.write(raw) }
-            output.toByteArray()
+            val compressed = output.toByteArray()
+            if (opened.containerHeader.isEmpty()) compressed else {
+                ByteArrayOutputStream(opened.containerHeader.size + compressed.size).apply {
+                    write(opened.containerHeader)
+                    write(compressed)
+                }.toByteArray()
+            }
         }
     }
 
@@ -92,9 +134,63 @@ class SavePayloadCodec(
         else -> throw SaveDocumentException("Primitive NRBF tidak dapat ditampilkan.")
     }
 
-    private fun expandGzip(bytes: ByteArray): ByteArray {
+    private fun SaveValue.expandEmbeddedJson(
+        path: SavePath,
+        embeddedPaths: MutableSet<SavePath>,
+    ): SaveValue = when (this) {
+        is SaveValue.Object -> SaveValue.Object(entries.mapValues { (key, value) ->
+            value.expandEmbeddedJson(
+                SavePath(path.segments + SavePathSegment.Key(key)),
+                embeddedPaths,
+            )
+        })
+        is SaveValue.Array -> SaveValue.Array(items.mapIndexed { index, value ->
+            value.expandEmbeddedJson(
+                SavePath(path.segments + SavePathSegment.Index(index)),
+                embeddedPaths,
+            )
+        })
+        is SaveValue.StringValue -> {
+            val candidate = value.trimStart('\uFEFF', ' ', '\t', '\r', '\n')
+            if (candidate.startsWith("{") || candidate.startsWith("[")) {
+                val nested = try {
+                    jsonCodec.parse(candidate).root
+                } catch (_: SaveDocumentException) {
+                    null
+                }
+                if (nested is SaveValue.Object || nested is SaveValue.Array) {
+                    embeddedPaths += path
+                    nested.expandEmbeddedJson(path, embeddedPaths)
+                } else this
+            } else this
+        }
+        else -> this
+    }
+
+    private fun SaveValue.collapseEmbeddedJson(path: SavePath, embeddedPaths: Set<SavePath>): SaveValue {
+        if (path in embeddedPaths) {
+            return SaveValue.StringValue(jsonCodec.serialize(SaveDocument(SaveFormat.JSON, this)))
+        }
+        return when (this) {
+            is SaveValue.Object -> SaveValue.Object(entries.mapValues { (key, value) ->
+                value.collapseEmbeddedJson(
+                    SavePath(path.segments + SavePathSegment.Key(key)),
+                    embeddedPaths,
+                )
+            })
+            is SaveValue.Array -> SaveValue.Array(items.mapIndexed { index, value ->
+                value.collapseEmbeddedJson(
+                    SavePath(path.segments + SavePathSegment.Index(index)),
+                    embeddedPaths,
+                )
+            })
+            else -> this
+        }
+    }
+
+    private fun expandGzip(bytes: ByteArray, offset: Int): ByteArray {
         try {
-            GZIPInputStream(ByteArrayInputStream(bytes)).use { input ->
+            GZIPInputStream(ByteArrayInputStream(bytes, offset, bytes.size - offset)).use { input ->
                 val output = ByteArrayOutputStream()
                 val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                 var total = 0
@@ -116,7 +212,15 @@ class SavePayloadCodec(
         }
     }
 
+    private fun ByteArray.hasGzipSignature(offset: Int): Boolean =
+        size >= offset + 2 && this[offset] == 0x1f.toByte() && this[offset + 1] == 0x8b.toByte()
+
+    private fun ByteArray.startsWith(prefix: ByteArray): Boolean =
+        size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
+
     companion object {
         const val DEFAULT_MAX_EXPANDED_BYTES = 8 * 1024 * 1024
+        private val OSS2_HEADER = "OSS2".toByteArray(Charsets.US_ASCII)
+        private val UTF8_BOM = byteArrayOf(0xef.toByte(), 0xbb.toByte(), 0xbf.toByte())
     }
 }

@@ -64,7 +64,7 @@ fun SaveEditorRoute(
         ) {
             Text(state.formatLabel.ifBlank { "Save Editor" } + " · Edit terstruktur", style = MaterialTheme.typography.titleMedium)
             Text(
-                "JSON, GZIP+JSON, dan sebagian struktur Unity BinaryFormatter (.dat) dapat diedit. Format objek Unity yang belum didukung ditolak tanpa mengubah file asli. Batas file 2 MiB (hasil dekompresi 8 MiB).",
+                "JSON, GZIP+JSON, OSS2+GZIP berisi format yang didukung, dan sebagian struktur Unity BinaryFormatter (.dat) dapat diedit. Format yang belum didukung ditolak tanpa mengubah file asli. Batas file 2 MiB (hasil dekompresi 8 MiB).",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
