@@ -1,6 +1,6 @@
 package com.tools.domain.saveeditor
 
-enum class SaveFormat { JSON }
+enum class SaveFormat { JSON, UNITY_NRBF }
 
 data class SaveDocument(
     val format: SaveFormat,
