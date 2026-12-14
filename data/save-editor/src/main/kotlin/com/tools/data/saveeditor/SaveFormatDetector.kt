@@ -88,7 +88,7 @@ object SaveFormatDetector {
     private fun ByteArray.decodeTextOrNull(): String? {
         if (any { byte -> byte == 0.toByte() }) return null
         val decoded = toString(StandardCharsets.UTF_8)
-        if (decoded.any { char -> char.isISOControl() && char !in "\\r\\n\\t" }) return null
+        if (decoded.any { char -> char.isISOControl() && char !in "\r\n\t" }) return null
         val replacementCount = decoded.count { it == '\uFFFD' }
         if (replacementCount > maxOf(1, decoded.length / 50)) return null
         return decoded
