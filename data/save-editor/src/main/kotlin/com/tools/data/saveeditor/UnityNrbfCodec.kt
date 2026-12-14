@@ -49,7 +49,7 @@ object UnityNrbfCodec {
 
             val record = input.readUnsignedByte()
             val value = when (record) {
-                BINARY_OBJECT_STRING -> Value.Text(readString(input))
+                BINARY_OBJECT_STRING -> { input.readInt(); Value.Text(readString(input)) }
                 MEMBER_PRIMITIVE_TYPED -> readPrimitive(input)
                 ARRAY_SINGLE_PRIMITIVE -> readPrimitiveArray(input)
                 ARRAY_SINGLE_STRING -> readStringArray(input)
@@ -76,21 +76,18 @@ object UnityNrbfCodec {
     }
 
     private fun readPrimitiveArray(input: DataInputStream): Value.PrimitiveArray {
-        val length = input.readInt()
-        if (length < 0 || length > MAX_ITEMS) fail("Jumlah elemen array NRBF tidak aman.")
-        val type = input.readUnsignedByte()
+        input.readInt() // objectId\n        val length = input.readInt()\n        if (length < 0 || length > MAX_ITEMS) fail("Jumlah elemen array NRBF tidak aman.")\n        val type = input.readUnsignedByte()
         val values = List(length) { readPrimitiveValue(input, type) }
         return Value.PrimitiveArray(type, values)
     }
 
-    private fun readStringArray(input: DataInputStream): Value.StringArray {
-        val length = input.readInt()
+    private fun readStringArray(input: DataInputStream): Value.StringArray {\n        input.readInt() // objectId\n        val length = input.readInt()
         if (length < 0 || length > MAX_ITEMS) fail("Jumlah elemen array NRBF tidak aman.")
         val values = ArrayList<String?>(length)
         var index = 0
         while (index < length) {
             when (input.readUnsignedByte()) {
-                BINARY_OBJECT_STRING -> values += readString(input)
+                BINARY_OBJECT_STRING -> { input.readInt(); values += readString(input) }
                 OBJECT_NULL -> values += null
                 else -> fail("Elemen array string NRBF menggunakan record yang belum didukung.")
             }
@@ -99,8 +96,7 @@ object UnityNrbfCodec {
         return Value.StringArray(values)
     }
 
-    private fun readObjectArray(input: DataInputStream): Value.StringArray {
-        val length = input.readInt()
+    private fun readObjectArray(input: DataInputStream): Value.StringArray {\n        input.readInt() // objectId\n        val length = input.readInt()
         if (length < 0 || length > MAX_ITEMS) fail("Jumlah elemen array NRBF tidak aman.")
         val values = ArrayList<String?>(length)
         repeat(length) {
