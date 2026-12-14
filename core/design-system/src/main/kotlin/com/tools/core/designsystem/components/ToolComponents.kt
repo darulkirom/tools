@@ -168,6 +168,55 @@ fun ToolCard(
     }
 }
 
+/** Kartu grid untuk katalog: ikon dan status di atas, teks sebagai fokus utama. */
+@Composable
+fun ToolGridCard(
+    tool: ToolInfo,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val presentation = toolPresentation(tool.id)
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                ToolIcon(presentation = presentation, size = 56.dp)
+                FavoriteButton(isFavorite = isFavorite, onClick = onFavoriteClick)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    text = stringResource(presentation.name),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(presentation.description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    minLines = 2,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            AvailabilityBadge(availability = tool.availability)
+        }
+    }
+}
+
 /** Baris tool di dalam daftar bersegmen. */
 @Composable
 fun ToolListItem(

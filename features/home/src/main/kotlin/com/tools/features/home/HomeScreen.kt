@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -32,6 +33,7 @@ import com.tools.core.designsystem.components.LoadingState
 import com.tools.core.designsystem.components.ToolsLargeTopBar
 import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.components.ToolCard
+import com.tools.core.designsystem.components.ToolTile
 import com.tools.core.designsystem.toolsContentInsets
 
 @Composable
@@ -112,13 +114,16 @@ private fun HomeContent(
                 SectionHint(text = stringResource(R.string.home_favorites_empty))
             }
         } else {
-            items(state.favorites, key = { "fav_${it.tool.id}" }) { item ->
-                ToolCard(
-                    tool = item.tool,
-                    isFavorite = item.isFavorite,
-                    onClick = { onToolClick(item.tool.id) },
-                    onFavoriteClick = { onToggleFavorite(item.tool.id, !item.isFavorite) },
-                )
+            item(key = "favorites_row") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(state.favorites, key = { "fav_${it.tool.id}" }) { item ->
+                        ToolTile(
+                            tool = item.tool,
+                            onClick = { onToolClick(item.tool.id) },
+                            modifier = Modifier,
+                        )
+                    }
+                }
             }
         }
 

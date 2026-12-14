@@ -1,6 +1,7 @@
 package com.tools.features.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +33,7 @@ import com.tools.core.designsystem.components.ToolsFilterChip
 import com.tools.core.designsystem.components.ToolsLargeTopBar
 import com.tools.core.designsystem.components.ToolsSearchField
 import com.tools.core.designsystem.components.rememberToolsTopBarScroll
-import com.tools.core.designsystem.components.ToolCard
+import com.tools.core.designsystem.components.ToolGridCard
 import com.tools.core.designsystem.labelRes
 import com.tools.core.designsystem.toolPresentation
 import com.tools.core.designsystem.toolsContentInsets
@@ -163,13 +164,23 @@ private fun ExploreContent(
                 )
             }
         } else {
-            items(visibleTools, key = { it.tool.id }) { item ->
-                ToolCard(
-                    tool = item.tool,
-                    isFavorite = item.isFavorite,
-                    onClick = { onToolClick(item.tool.id) },
-                    onFavoriteClick = { onToggleFavorite(item.tool.id, !item.isFavorite) },
-                )
+            item(key = "tool_grid") {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    maxItemsInEachRow = 2,
+                ) {
+                    visibleTools.forEach { item ->
+                        ToolGridCard(
+                            tool = item.tool,
+                            isFavorite = item.isFavorite,
+                            onClick = { onToolClick(item.tool.id) },
+                            onFavoriteClick = { onToggleFavorite(item.tool.id, !item.isFavorite) },
+                            modifier = Modifier.fillMaxWidth(0.48f),
+                        )
+                    }
+                }
             }
         }
     }
