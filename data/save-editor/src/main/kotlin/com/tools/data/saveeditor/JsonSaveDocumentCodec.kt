@@ -49,7 +49,7 @@ class JsonSaveDocumentCodec(
     }
 
     private fun JsonElement.toSaveValue(): SaveValue = when (this) {
-        is JsonObject -> SaveValue.Object(entries.mapValues { (_, value) -> value.toSaveValue() })
+        is JsonObject -> SaveValue.Object(entries.associate { entry -> entry.key to entry.value.toSaveValue() })
         is JsonArray -> SaveValue.Array(map { it.toSaveValue() })
         JsonNull -> SaveValue.NullValue
         is JsonPrimitive -> when {
