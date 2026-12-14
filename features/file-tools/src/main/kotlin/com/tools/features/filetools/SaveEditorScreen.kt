@@ -17,6 +17,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -124,10 +125,12 @@ fun SaveEditorRoute(
                             Text(field.label, style = MaterialTheme.typography.titleSmall)
                             Text(field.type, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(field.value, style = MaterialTheme.typography.bodyLarge)
-                            TextButton(
+                            OutlinedButton(
                                 onClick = { editing = field; input = field.value },
-                                enabled = !state.saving && field.type != "Null",
-                            ) { Text("Ubah nilai") }
+                                enabled = !state.saving,
+                            ) {
+                                Text("Ubah nilai")
+                            }
                         }
                     }
                 }

@@ -73,7 +73,8 @@ class SaveEditorViewModel @Inject constructor(
                     }
                     SaveValue.BooleanValue(input == "true")
                 }
-                SaveValue.NullValue, is SaveValue.Object, is SaveValue.Array ->
+                SaveValue.NullValue -> input.toSaveValue()
+                is SaveValue.Object, is SaveValue.Array ->
                     throw SaveDocumentException("Tipe ini belum bisa diedit langsung")
             }
             document = SaveDocumentEditor.replace(current, field.path, replacement)
@@ -165,5 +166,19 @@ class SaveEditorViewModel @Inject constructor(
         return result
     }
 
-    private companion object { const val MAX_FILE_BYTES = 2L * 1024 * 1024 }
+    private fun String.toSaveValue(): SaveValue {
+        val trimmed = trim()
+        return when {
+            trimmed == "null" -> SaveValue.NullValue
+            trimmed == "true" -> SaveValue.BooleanValue(true)
+            trimmed == "false" -> SaveValue.BooleanValue(false)
+            JSON_NUMBER.matches(trimmed) -> SaveValue.NumberValue(trimmed)
+            else -> SaveValue.StringValue(this)
+        }
+    }
+
+    private companion object {
+        const val MAX_FILE_BYTES = 2L * 1024 * 1024
+        val JSON_NUMBER = Regex("""-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?""")
+    }
 }
