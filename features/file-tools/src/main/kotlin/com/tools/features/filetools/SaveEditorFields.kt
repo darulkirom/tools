@@ -33,7 +33,7 @@ internal fun flattenSaveFields(root: SaveValue): List<SaveEditorField> {
                     } else {
                         section
                     }
-                    val childLabel = if (label == "root" || label == section) key else "$label.$key"
+                    val childLabel = if (label == "root") key else "$label.$key"
                     visit(
                         child,
                         SavePath(path.segments + SavePathSegment.Key(key)),
@@ -62,4 +62,32 @@ internal fun flattenSaveFields(root: SaveValue): List<SaveEditorField> {
 
     visit(root, SavePath.Root, "root", "root")
     return result
+}
+
+internal fun searchSaveFields(
+    fields: List<SaveEditorField>,
+    query: String,
+): List<SaveEditorField> {
+    val normalizedQuery = query.trim()
+    if (normalizedQuery.isEmpty()) return fields
+
+    val matches = fields.filter { field ->
+        field.label.contains(normalizedQuery, ignoreCase = true) ||
+            field.path.toString().contains(normalizedQuery, ignoreCase = true) ||
+            field.value.contains(normalizedQuery, ignoreCase = true)
+    }
+    val matchedObjectPaths = matches.mapNotNull { field ->
+        field.path.segments.dropLast(1).takeIf { it.isNotEmpty() }
+    }.toSet()
+
+    return fields.filter { field ->
+        field in matches ||
+            field.path.segments in matchedObjectPaths ||
+            field.path.segments.dropLast(1) in matchedObjectPaths
+    }
+}
+
+internal fun SaveEditorField.displayLabel(): String {
+    val sectionPrefix = "$section."
+    return label.removePrefix(sectionPrefix).ifBlank { label }
 }

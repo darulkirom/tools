@@ -14,6 +14,42 @@ import java.util.zip.GZIPOutputStream
 
 class SaveEditorFieldsTest {
     @Test
+    fun searchingItemNameKeepsItsNumericSiblingValuesVisible() {
+        val root = SaveValue.Object(
+            mapOf(
+                "warehouse" to SaveValue.Object(
+                    mapOf(
+                        "items" to SaveValue.Array(
+                            listOf(
+                                SaveValue.Object(
+                                    mapOf(
+                                        "name" to SaveValue.StringValue("Nasi siap makan"),
+                                        "quantity" to SaveValue.NumberValue("6"),
+                                    ),
+                                ),
+                                SaveValue.Object(
+                                    mapOf(
+                                        "name" to SaveValue.StringValue("Air mineral"),
+                                        "quantity" to SaveValue.NumberValue("10"),
+                                    ),
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val fields = flattenSaveFields(root)
+
+        val results = searchSaveFields(fields, "nasi siap makan")
+
+        assertTrue(results.any { it.label == "warehouse.items[0].name" })
+        assertTrue(results.any { it.label == "warehouse.items[0].quantity" && it.value == "6" })
+        assertFalse(results.any { it.label == "warehouse.items[1].quantity" })
+        assertEquals("items[0].quantity", results.single { it.value == "6" }.displayLabel())
+    }
+
+    @Test
     fun flattenIncludesNestedValuesAndEmptyStructures() {
         val nestedValues = (0 until 96).associate { "field$it" to SaveValue.NumberValue(it.toString()) }
         val nestedJson = JsonSaveDocumentCodec().serialize(
@@ -48,8 +84,8 @@ class SaveEditorFieldsTest {
         assertEquals(96, fields.count { it.section == "life" && it.editable })
         assertEquals(96, fields.count { it.section == "gameplayCheckpoint" && it.editable })
         assertEquals("Umum", fields.single { it.label == "format" }.section)
-        assertTrue(fields.any { it.label == "field0" && it.section == "life" })
-        assertFalse(fields.any { it.label.startsWith("life.") })
+        assertTrue(fields.any { it.label == "life.field0" && it.section == "life" })
+        assertEquals("field0", fields.single { it.label == "life.field0" }.displayLabel())
         assertTrue(fields.any { it.label == "emptyList" && it.type == "Daftar" && !it.editable })
         assertTrue(fields.any { it.label == "emptyObject" && it.type == "Objek" && !it.editable })
         assertFalse(fields.any { it.label == "root" })

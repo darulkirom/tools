@@ -15,8 +15,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,8 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,14 +51,7 @@ fun SaveEditorRoute(
     val editableCount = remember(state.fields) { state.fields.count { it.editable } }
     val visibleFieldsBySection = remember(state.fields, searchQuery) {
         val query = searchQuery.trim()
-        state.fields
-            .filter { field ->
-                query.isEmpty() ||
-                    field.label.contains(query, ignoreCase = true) ||
-                    field.path.toString().contains(query, ignoreCase = true) ||
-                    field.value.contains(query, ignoreCase = true)
-            }
-            .groupBy { it.section }
+        searchSaveFields(state.fields, query).groupBy { it.section }
     }
     val sectionCount = remember(state.fields) { state.fields.map { it.section }.distinct().size }
     Scaffold(
@@ -168,40 +161,23 @@ fun SaveEditorRoute(
                     }
                     if (isExpanded) {
                         items(fields, key = { "field:${it.path}" }) { field ->
-                            Column(modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column(
-                                        modifier = Modifier.weight(1f).padding(end = 8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                                    ) {
-                                        Text(field.label, style = MaterialTheme.typography.titleSmall)
-                                        if (!field.editable) {
-                                            Text(
-                                                field.type,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                        Text(
-                                            field.value,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
+                            ListItem(
+                                headlineContent = { Text(field.displayLabel()) },
+                                supportingContent = { Text(field.value) },
+                                overlineContent = { Text(field.type) },
+                                trailingContent = {
                                     if (field.editable) {
-                                        OutlinedButton(
+                                        TextButton(
                                             onClick = { editing = field; input = field.value },
                                             enabled = !state.saving,
                                         ) {
                                             Text("Edit")
                                         }
                                     }
-                                }
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            }
+                                },
+                                tonalElevation = 1.dp,
+                            )
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
                 }

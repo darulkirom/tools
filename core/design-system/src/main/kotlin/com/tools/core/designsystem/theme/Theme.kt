@@ -17,10 +17,7 @@ fun ThemeMode.resolveDarkTheme(): Boolean = when (this) {
     ThemeMode.DARK -> true
 }
 
-/**
- * Tema aplikasi Material 3 dengan color scheme, shapes, dan typography milik aplikasi.
- * minSdk aplikasi adalah 31 sehingga dynamic color selalu tersedia.
- */
+/** Material 3 Expressive dengan dynamic color dan motion scheme bawaan sistem. */
 @Composable
 fun ToolsTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -39,8 +36,6 @@ fun ToolsTheme(
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.expressive(),
-        shapes = ToolsShapes,
-        typography = ToolsTypography,
         content = content,
     )
 }
