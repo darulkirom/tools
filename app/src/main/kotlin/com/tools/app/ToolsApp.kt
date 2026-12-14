@@ -24,6 +24,8 @@ import com.tools.core.navigation.ToolsRoutes
 import com.tools.core.navigation.TopLevelDestination
 import com.tools.features.explore.ExploreRoute
 import com.tools.features.explore.ToolDetailRoute
+import com.tools.features.filetools.BackupsRoute
+import com.tools.features.filetools.FileToolsRoute
 import com.tools.features.history.HistoryRoute
 import com.tools.features.home.HomeRoute
 import com.tools.features.settings.SettingsRoute
@@ -77,6 +79,9 @@ private fun ToolsNavHost(navController: NavHostController) {
     val openToolDetail: (String) -> Unit = { toolId ->
         navController.navigate(ToolsRoutes.toolDetail(toolId))
     }
+    val openTool: (String) -> Unit = { toolId ->
+        ToolsRoutes.routeForTool(toolId)?.let { route -> navController.navigate(route) }
+    }
 
     NavHost(
         navController = navController,
@@ -101,7 +106,19 @@ private fun ToolsNavHost(navController: NavHostController) {
             route = ToolsRoutes.TOOL_DETAIL,
             arguments = listOf(navArgument(ToolsRoutes.TOOL_ID_ARG) { type = NavType.StringType }),
         ) {
-            ToolDetailRoute(onBack = { navController.popBackStack() })
+            ToolDetailRoute(
+                onBack = { navController.popBackStack() },
+                onOpenTool = openTool,
+            )
+        }
+        composable(ToolsRoutes.FILE_TOOLS) {
+            FileToolsRoute(
+                onBack = { navController.popBackStack() },
+                onOpenBackups = { navController.navigate(ToolsRoutes.FILE_BACKUPS) },
+            )
+        }
+        composable(ToolsRoutes.FILE_BACKUPS) {
+            BackupsRoute(onBack = { navController.popBackStack() })
         }
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -41,11 +42,14 @@ import com.tools.core.designsystem.components.ToolIcon
 import com.tools.core.designsystem.labelRes
 import com.tools.core.designsystem.toolPresentation
 import com.tools.core.designsystem.toolsContentInsets
+import com.tools.core.navigation.ToolsRoutes
+import com.tools.domain.model.ToolAvailability
 import com.tools.core.designsystem.R as DesignR
 
 @Composable
 fun ToolDetailRoute(
     onBack: () -> Unit,
+    onOpenTool: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ToolDetailViewModel = hiltViewModel(),
 ) {
@@ -54,6 +58,7 @@ fun ToolDetailRoute(
         state = state,
         onBack = onBack,
         onToggleFavorite = viewModel::onToggleFavorite,
+        onOpenTool = onOpenTool,
         modifier = modifier,
     )
 }
@@ -64,6 +69,7 @@ internal fun ToolDetailScreen(
     state: ToolDetailUiState,
     onBack: () -> Unit,
     onToggleFavorite: (Boolean) -> Unit,
+    onOpenTool: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -110,6 +116,7 @@ internal fun ToolDetailScreen(
             is ToolDetailUiState.Found -> ToolDetailContent(
                 state = state,
                 onToggleFavorite = onToggleFavorite,
+                onOpenTool = onOpenTool,
                 modifier = Modifier.padding(padding),
             )
         }
@@ -120,10 +127,12 @@ internal fun ToolDetailScreen(
 private fun ToolDetailContent(
     state: ToolDetailUiState.Found,
     onToggleFavorite: (Boolean) -> Unit,
+    onOpenTool: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val tool = state.item.tool
     val presentation = toolPresentation(tool.id)
+    val canOpen = tool.availability == ToolAvailability.AVAILABLE && ToolsRoutes.routeForTool(tool.id) != null
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -168,12 +177,18 @@ private fun ToolDetailContent(
             }
         }
 
-        if (tool.availability != com.tools.domain.model.ToolAvailability.AVAILABLE) {
+        if (tool.availability != ToolAvailability.AVAILABLE) {
             Text(
                 text = stringResource(R.string.detail_development_note),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        if (canOpen) {
+            Button(onClick = { onOpenTool(tool.id) }, modifier = Modifier.fillMaxWidth()) {
+                Text(text = stringResource(R.string.detail_open_action))
+            }
         }
 
         FilledTonalButton(onClick = { onToggleFavorite(!state.item.isFavorite) }) {

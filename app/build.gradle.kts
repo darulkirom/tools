@@ -19,7 +19,7 @@ android {
 
     buildTypes {
         release {
-            // Minifikasi dinonaktifkan di Phase 1; diaktifkan dan diuji di Phase 7.
+            // Minifikasi dinonaktifkan sampai Phase 7; FileService (Shizuku) dan AIDL harus diuji dulu dengan R8.
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -40,6 +40,7 @@ dependencies {
     implementation(project(":core:design-system"))
     implementation(project(":core:navigation"))
     implementation(project(":core:database"))
+    implementation(project(":core:file-access"))
     implementation(project(":domain:model"))
     implementation(project(":domain:repository"))
     implementation(project(":domain:usecase"))
@@ -48,10 +49,12 @@ dependencies {
     implementation(project(":features:explore"))
     implementation(project(":features:history"))
     implementation(project(":features:settings"))
+    implementation(project(":features:file-tools"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+    implementation(libs.shizuku.provider)
 }

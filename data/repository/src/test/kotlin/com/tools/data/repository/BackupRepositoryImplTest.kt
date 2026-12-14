@@ -142,21 +142,14 @@ class BackupRepositoryImplTest {
     }
 
     @Test
-    fun restore_whenOriginalWasDeleted_stillRestoresWithoutAutoBackup() = runTest {
+    fun restore_whenOriginalWasDeleted_recreatesItWithoutAutoBackup() = runTest {
         val record = repository.createBackup(source, BackupKind.MANUAL)
-        val deleted = FakeFileAccess()
-        val repositoryWithoutSource = BackupRepositoryImpl(FakeBackupDao(), deleted, directory, Dispatchers.Unconfined)
-        // Basis data baru tidak berisi record, jadi buat ulang backup dari file yang ada lalu hapus asalnya.
-        deleted.put(source, "original".toByteArray())
-        val fresh = repositoryWithoutSource.createBackup(source, BackupKind.MANUAL)
-        deleted.put(source, ByteArray(0))
-        // Hapus total: ganti dengan fake kosong.
-        val empty = FakeFileAccess()
-        val repositoryEmpty = BackupRepositoryImpl(FakeBackupDao(), empty, directory, Dispatchers.Unconfined)
+        files.remove(source)
 
-        assertEquals(BackupIntegrity.VALID, repository.verify(record.id))
-        assertFalse(fresh.id == record.id)
-        assertEquals(0, repositoryEmpty.observeBackups().first().size)
+        repository.restore(record.id, null)
+
+        assertArrayEquals("original".toByteArray(), files.bytes(source))
+        assertEquals(1, repository.observeBackups().first().size)
     }
 
     @Test

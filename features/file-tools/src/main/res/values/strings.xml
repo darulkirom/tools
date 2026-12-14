@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filetools_title">File Tools</string>
+    <string name="filetools_backups_action">Cadangan</string>
+    <string name="filetools_pick_file">Pilih file</string>
+    <string name="filetools_pick_folder">Pilih folder</string>
+
+    <string name="filetools_access_title">Metode akses</string>
+    <string name="access_saf_title">Storage Access Framework</string>
+    <string name="access_saf_summary">Selalu tersedia. Kamu memilih sendiri file atau folder yang boleh diakses.</string>
+    <string name="access_shizuku_title">Shizuku (opsional)</string>
+    <string name="shizuku_status_not_installed">Shizuku belum terpasang. SAF tetap bisa dipakai.</string>
+    <string name="shizuku_status_not_running">Shizuku terpasang tetapi belum berjalan. Jalankan Shizuku lalu periksa ulang.</string>
+    <string name="shizuku_status_unsupported">Versi Shizuku terlalu lama. Perbarui Shizuku.</string>
+    <string name="shizuku_status_permission_required">Shizuku berjalan, tetapi aplikasi ini belum diberi izin.</string>
+    <string name="shizuku_status_denied">Izin Shizuku ditolak. Beri izin lewat aplikasi Shizuku.</string>
+    <string name="shizuku_status_ready">Shizuku siap. Akses mengikuti izin shell, bukan akses penuh ke data privat aplikasi lain.</string>
+    <string name="shizuku_action_request">Beri izin</string>
+    <string name="shizuku_action_refresh">Periksa ulang</string>
+
+    <string name="filetools_saved_title">Lokasi tersimpan</string>
+    <string name="filetools_saved_empty">Belum ada. File atau folder yang kamu pilih akan tersimpan di sini.</string>
+    <string name="filetools_saved_release">Lepas</string>
+    <string name="filetools_shizuku_browse_title">Jelajahi lewat Shizuku</string>
+    <string name="filetools_shizuku_path_label">Path folder atau file</string>
+    <string name="filetools_shizuku_open">Buka</string>
+    <string name="browser_empty">Folder kosong</string>
+    <string name="kind_folder">Folder</string>
+    <string name="size_unknown">Ukuran tidak diketahui</string>
+    <string name="date_unknown">Tidak diketahui</string>
+    <string name="type_unknown">Tidak diketahui</string>
+
+    <string name="detail_access">Metode akses</string>
+    <string name="detail_location">Lokasi</string>
+    <string name="detail_size">Ukuran</string>
+    <string name="detail_modified">Terakhir diubah</string>
+    <string name="detail_type">Tipe</string>
+    <string name="access_saf">SAF</string>
+    <string name="access_shizuku">Shizuku</string>
+    <string name="action_backup">Buat backup</string>
+    <string name="action_export">Ekspor salinan</string>
+
+    <string name="msg_backup_created">Backup dibuat: %1$s</string>
+    <string name="msg_exported">Salinan diekspor</string>
+    <string name="msg_restored">Backup dipulihkan dan hasilnya sudah diverifikasi</string>
+    <string name="msg_deleted">Backup dihapus</string>
+    <string name="msg_verified_valid">Backup utuh</string>
+    <string name="msg_verified_corrupted">Backup rusak</string>
+    <string name="msg_verified_missing">File backup hilang</string>
+
+    <string name="error_not_found">File atau folder tidak ditemukan.</string>
+    <string name="error_permission_denied">Tidak punya izin untuk lokasi ini.</string>
+    <string name="error_shizuku_unavailable">Shizuku belum siap. Periksa status Shizuku.</string>
+    <string name="error_too_large">File terlalu besar.</string>
+    <string name="error_no_space">Ruang penyimpanan tidak cukup.</string>
+    <string name="error_io">Operasi file gagal.</string>
+    <string name="error_path_invalid">Path harus diawali dengan /</string>
+    <string name="error_backup_missing">Backup tidak ditemukan.</string>
+    <string name="error_backup_corrupted">Backup rusak dan tidak dipakai. File asal tidak diubah.</string>
+    <string name="error_restore_verification">Hasil pemulihan tidak cocok dengan backup. Periksa file tujuan.</string>
+
+    <string name="backups_title">Cadangan</string>
+    <string name="backups_empty_title">Belum ada backup</string>
+    <string name="backups_empty_body">Buka file di File Tools lalu pilih Buat backup.</string>
+    <string name="backup_kind_auto">Otomatis</string>
+    <string name="backup_kind_manual">Manual</string>
+    <string name="backup_details">%1$s · %2$s · %3$s</string>
+    <string name="backup_source">Asal: %1$s</string>
+    <string name="integrity_valid">Utuh</string>
+    <string name="integrity_corrupted">Rusak</string>
+    <string name="integrity_missing">File hilang</string>
+    <string name="action_verify">Verifikasi</string>
+    <string name="action_restore">Pulihkan</string>
+    <string name="action_delete">Hapus</string>
+    <string name="dialog_restore_title">Pulihkan backup?</string>
+    <string name="dialog_restore_body">File asal akan ditimpa dengan %1$s. Kondisi file saat ini dibackup otomatis lebih dulu.</string>
+    <string name="dialog_delete_title">Hapus backup?</string>
+    <string name="dialog_delete_body">%1$s akan dihapus permanen dari penyimpanan aplikasi.</string>
+    <string name="dialog_cancel">Batal</string>
+</resources>

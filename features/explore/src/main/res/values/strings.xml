@@ -12,6 +12,7 @@
     <string name="detail_category_label">Kategori</string>
     <string name="detail_status_label">Status</string>
     <string name="detail_development_note">Tool ini masih dalam pengembangan sehingga belum bisa dibuka. Kamu tetap bisa menandainya sebagai favorit.</string>
+    <string name="detail_open_action">Buka</string>
     <string name="detail_favorite_add">Tambahkan ke favorit</string>
     <string name="detail_favorite_remove">Hapus dari favorit</string>
     <string name="detail_not_found_title">Tool tidak ditemukan</string>

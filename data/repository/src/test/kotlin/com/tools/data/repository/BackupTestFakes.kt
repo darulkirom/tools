@@ -36,6 +36,10 @@ class FakeFileAccess : FileAccessRepository {
         store[ref] = bytes
     }
 
+    fun remove(ref: FileRef) {
+        store.remove(ref)
+    }
+
     fun bytes(ref: FileRef): ByteArray? = store[ref]
 
     override suspend fun metadata(ref: FileRef): FileMetadata {
