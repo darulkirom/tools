@@ -2,7 +2,10 @@
 <resources>
     <string name="home_title">Beranda</string>
     <string name="home_hero_title">Platform utilitas modular</string>
-    <string name="home_hero_body">%1$d tool terdaftar, %2$d siap digunakan. Tool lain dikembangkan bertahap.</string>
+    <string name="home_hero_body">Kumpulan utilitas Android untuk kebutuhan harian, dalam satu tempat.</string>
+    <string name="home_available_label">Siap digunakan</string>
+    <string name="home_catalog_label">Dalam katalog</string>
+    <string name="home_explore_action">Jelajahi semua tool</string>
     <string name="home_section_favorites">Favorit</string>
     <string name="home_favorites_empty">Belum ada favorit. Tandai tool dengan ikon hati agar muncul di sini.</string>
     <string name="home_section_recents">Terakhir dilihat</string>

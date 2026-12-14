@@ -1,5 +1,6 @@
 package com.tools.app
 
+import android.net.Uri
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -15,25 +16,24 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
-import android.net.Uri
-import com.tools.domain.model.FileRef
-import com.tools.domain.model.AccessMethod
-import com.tools.features.filetools.SaveEditorRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.tools.app.updater.UpdateScreen
 import com.tools.core.navigation.ToolsRoutes
 import com.tools.core.navigation.TopLevelDestination
+import com.tools.domain.model.AccessMethod
+import com.tools.domain.model.FileRef
 import com.tools.features.explore.ExploreRoute
 import com.tools.features.explore.ToolDetailRoute
 import com.tools.features.filetools.BackupsRoute
 import com.tools.features.filetools.FileToolsRoute
+import com.tools.features.filetools.SaveEditorRoute
 import com.tools.features.history.HistoryRoute
 import com.tools.features.home.HomeRoute
 import com.tools.features.settings.SettingsRoute
-import com.tools.app.updater.UpdateScreen
 
 private const val RAIL_MIN_WIDTH_DP = 600
 
@@ -105,7 +105,10 @@ private fun ToolsNavHost(
         startDestination = if (startOnUpdates) "updates" else ToolsRoutes.HOME,
     ) {
         composable(ToolsRoutes.HOME) {
-            HomeRoute(onToolClick = openToolDetail)
+            HomeRoute(
+                onToolClick = openToolDetail,
+                onExploreClick = { navController.navigateTopLevel(TopLevelDestination.EXPLORE) },
+            )
         }
         composable(ToolsRoutes.EXPLORE) {
             ExploreRoute(onToolClick = openToolDetail)

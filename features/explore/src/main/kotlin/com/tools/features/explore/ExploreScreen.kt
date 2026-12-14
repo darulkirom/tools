@@ -2,7 +2,6 @@ package com.tools.features.explore
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,12 +13,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
@@ -29,15 +29,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.EmptyState
 import com.tools.core.designsystem.components.LoadingState
+import com.tools.core.designsystem.components.ToolGridCard
 import com.tools.core.designsystem.components.ToolsFilterChip
 import com.tools.core.designsystem.components.ToolsLargeTopBar
 import com.tools.core.designsystem.components.ToolsSearchField
 import com.tools.core.designsystem.components.rememberToolsTopBarScroll
-import com.tools.core.designsystem.components.ToolGridCard
 import com.tools.core.designsystem.labelRes
 import com.tools.core.designsystem.toolPresentation
 import com.tools.core.designsystem.toolsContentInsets
-import com.tools.domain.model.ToolCategory
 
 @Composable
 fun ExploreRoute(
@@ -152,6 +151,20 @@ private fun ExploreContent(
                         label = stringResource(category.labelRes()),
                     )
                 }
+            }
+        }
+
+        item(key = "result_count") {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Text(
+                    text = stringResource(R.string.explore_results_count, visibleTools.size),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
 

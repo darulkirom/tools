@@ -1,26 +1,29 @@
 package com.tools.features.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
@@ -28,17 +31,18 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tools.core.designsystem.components.EmptyState
-import com.tools.core.designsystem.components.SectionHeader
 import com.tools.core.designsystem.components.LoadingState
-import com.tools.core.designsystem.components.ToolsLargeTopBar
-import com.tools.core.designsystem.components.rememberToolsTopBarScroll
+import com.tools.core.designsystem.components.SectionHeader
 import com.tools.core.designsystem.components.ToolCard
 import com.tools.core.designsystem.components.ToolTile
+import com.tools.core.designsystem.components.ToolsLargeTopBar
+import com.tools.core.designsystem.components.rememberToolsTopBarScroll
 import com.tools.core.designsystem.toolsContentInsets
 
 @Composable
 fun HomeRoute(
     onToolClick: (String) -> Unit,
+    onExploreClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -46,6 +50,7 @@ fun HomeRoute(
     HomeScreen(
         state = state,
         onToolClick = onToolClick,
+        onExploreClick = onExploreClick,
         onToggleFavorite = viewModel::onToggleFavorite,
         modifier = modifier,
     )
@@ -56,6 +61,7 @@ fun HomeRoute(
 internal fun HomeScreen(
     state: HomeUiState,
     onToolClick: (String) -> Unit,
+    onExploreClick: () -> Unit,
     onToggleFavorite: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -83,6 +89,7 @@ internal fun HomeScreen(
             is HomeUiState.Content -> HomeContent(
                 state = state,
                 onToolClick = onToolClick,
+                onExploreClick = onExploreClick,
                 onToggleFavorite = onToggleFavorite,
                 modifier = Modifier.padding(padding),
             )
@@ -94,6 +101,7 @@ internal fun HomeScreen(
 private fun HomeContent(
     state: HomeUiState.Content,
     onToolClick: (String) -> Unit,
+    onExploreClick: () -> Unit,
     onToggleFavorite: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -103,7 +111,11 @@ private fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "hero") {
-            HeroCard(totalTools = state.totalTools, availableTools = state.availableTools)
+            HeroCard(
+                totalTools = state.totalTools,
+                availableTools = state.availableTools,
+                onExploreClick = onExploreClick,
+            )
         }
 
         item(key = "favorites_header") {
@@ -149,7 +161,11 @@ private fun HomeContent(
 }
 
 @Composable
-private fun HeroCard(totalTools: Int, availableTools: Int) {
+private fun HeroCard(
+    totalTools: Int,
+    availableTools: Int,
+    onExploreClick: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -160,16 +176,63 @@ private fun HeroCard(totalTools: Int, availableTools: Int) {
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = stringResource(R.string.home_hero_title),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            Text(
-                text = stringResource(R.string.home_hero_body, totalTools, availableTools),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.home_hero_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    text = stringResource(R.string.home_hero_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatCard(
+                    count = availableTools,
+                    label = stringResource(R.string.home_available_label),
+                    modifier = Modifier.weight(1f),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                )
+                StatCard(
+                    count = totalTools,
+                    label = stringResource(R.string.home_catalog_label),
+                    modifier = Modifier.weight(1f),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            Button(onClick = onExploreClick, modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.material3.Icon(Icons.Filled.Search, contentDescription = null)
+                androidx.compose.foundation.layout.Spacer(Modifier.padding(horizontal = 4.dp))
+                Text(stringResource(R.string.home_explore_action))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatCard(
+    count: Int,
+    label: String,
+    modifier: Modifier,
+    containerColor: androidx.compose.ui.graphics.Color,
+    contentColor: androidx.compose.ui.graphics.Color,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(text = count.toString(), style = MaterialTheme.typography.headlineSmall)
+            Text(text = label, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

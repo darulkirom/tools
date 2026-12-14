@@ -4,6 +4,7 @@
     <string name="explore_search_placeholder">Cari tool</string>
     <string name="explore_clear_search">Hapus pencarian</string>
     <string name="explore_filter_all">Semua</string>
+    <string name="explore_results_count">%1$d tool ditemukan</string>
     <string name="explore_no_results_title">Tool tidak ditemukan</string>
     <string name="explore_no_results_body">Coba kata kunci atau kategori lain.</string>
     <string name="explore_error_title">Gagal memuat katalog</string>
