@@ -31,10 +31,10 @@ core/design-system      tema M3 Expressive, komponen bersama
 core/navigation         rute dan destinasi utama
 core/database           Room (favorit, recents, riwayat)
 core/file-access        akses file SAF dan Shizuku
- domain/model           model aplikasi umum
- domain/repository      kontrak repository
- domain/usecase          use case lintas fitur
- domain/save-editor     model dokumen dan operasi edit terstruktur
+domain/model            model aplikasi umum
+domain/repository       kontrak repository
+domain/usecase          use case lintas fitur
+domain/save-editor      model dokumen dan operasi edit terstruktur
 data/repository         implementasi repository dan DataStore
 data/save-editor        codec format dokumen
 features/*              UI fitur aplikasi
