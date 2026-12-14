@@ -16,13 +16,13 @@ data class ProtobufWireField(
 ) {
     fun displayValue(): String = when (wireType) {
         0 -> varintValue?.toString() ?: "varint"
-        1 -> "fixed64: " + encodedValue.toHex()
+        1 -> "fixed64: " + encodedValue.joinToString("") { "%02X".format(it) }
         2 -> {
             val payload = lengthDelimitedValue ?: byteArrayOf()
             val decoded = payload.toString(Charsets.UTF_8)
             if (payload.isNotEmpty() && decoded.none { it == '\uFFFD' } &&
                 decoded.none { it.isISOControl() && it !in "\\r\\n\\t" }
-            ) "text: $decoded" else "bytes: " + payload.toHex()
+            ) "text: $decoded" else "bytes: " + payload.joinToString("") { "%02X".format(it) }
         }
         5 -> "fixed32: " + encodedValue.toHex()
         else -> "unknown"
