@@ -65,7 +65,7 @@ class SaveDocumentEditorTest {
     }
 
     @Test fun insertsArrayItemAtRequestedIndex() {
-        val edited = SaveDocumentEditor.insert(itemsPath, document, 0, SaveValue.StringValue("map"))
+        val edited = SaveDocumentEditor.insert(document, itemsPath, 0, SaveValue.StringValue("map"))
         assertEquals(SaveValue.StringValue("map"), SaveDocumentEditor.read(
             edited, SavePath(itemsPath.segments + SavePathSegment.Index(0)),
         ))
