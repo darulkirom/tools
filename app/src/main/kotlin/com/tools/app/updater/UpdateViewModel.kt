@@ -112,7 +112,7 @@ class UpdateViewModel(app:Application):AndroidViewModel(app){
     private fun verifySigner(file:File){
         val pm=getApplication<Application>().packageManager
         val flag=PackageManager.GET_SIGNING_CERTIFICATES
-        val archive=if(Build.VERSION.SDK_INT>=33)pm.getPackageArchiveInfo(file.path,PackageManager.PackageInfoFlags.of(flag.toLong())) else pm.getPackageArchiveInfo(file.path,flag)
+        val archive=(if(Build.VERSION.SDK_INT>=33)pm.getPackageArchiveInfo(file.path,PackageManager.PackageInfoFlags.of(flag.toLong())) else pm.getPackageArchiveInfo(file.path,flag))
             ?:error("APK tidak valid.")
         check(archive.packageName==BuildConfig.APPLICATION_ID){"Package ID APK tidak cocok."}
         val installed=if(Build.VERSION.SDK_INT>=33)pm.getPackageInfo(BuildConfig.APPLICATION_ID,PackageManager.PackageInfoFlags.of(flag.toLong())) else pm.getPackageInfo(BuildConfig.APPLICATION_ID,flag)
